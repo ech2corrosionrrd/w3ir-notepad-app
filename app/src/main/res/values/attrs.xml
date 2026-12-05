@@ -15,4 +15,6 @@
     <attr name="w3irChipBg" format="color" />
     <attr name="w3irChipSelectedBg" format="color" />
     <attr name="w3irChipSelectedText" format="color" />
+    <!-- Frame of dialogs and menus (the header color is too close to black in AMOLED) -->
+    <attr name="w3irDialogBorder" format="color" />
 </resources>

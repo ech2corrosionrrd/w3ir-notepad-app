@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.w3ir.notepad.R
+import com.w3ir.notepad.W3irApp
 
 object ThemeHelper {
 
@@ -30,6 +31,20 @@ object ThemeHelper {
             else -> R.style.Theme_W3ir_Classic
         }
         activity.setTheme(styleRes)
+        applyFontToTheme(activity, (activity.application as W3irApp).prefs.font)
+    }
+
+    /**
+     * Lays the chosen font over the activity theme, so dialogs and menus built later use it too.
+     * Theme.applyStyle changes the theme in place: call again when the font changes at runtime.
+     */
+    fun applyFontToTheme(activity: Activity, font: AppFont) {
+        val overlay = when (font) {
+            AppFont.PIXEL -> R.style.FontOverlay_W3ir_Pixel
+            AppFont.MONOSPACE -> R.style.FontOverlay_W3ir_Monospace
+            AppFont.SYSTEM -> R.style.FontOverlay_W3ir_System
+        }
+        activity.theme.applyStyle(overlay, true)
     }
 
     /**

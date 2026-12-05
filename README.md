@@ -6,13 +6,13 @@
 
 Легкий офлайн-блокнот для Android у стилі класичних кнопкових телефонів: миттєвий запуск, чистий текст, софт-клавіші знизу, ретро-теми. Без інтернету, реклами й трекерів.
 
-- **Актуальна версія:** 2.4.3 · [завантажити останній реліз](https://github.com/ech2corrosionrrd/w3ir-notepad-app/releases/latest)
+- **Актуальна версія:** 2.4.4 · [завантажити останній реліз](https://github.com/ech2corrosionrrd/w3ir-notepad-app/releases/latest)
 - **Мін. Android:** 8.0 (API 26) · **target:** API 36
 - **Розмір release-APK:** **1.32 МБ** (R8, адаптивна WebP-іконка 34 КБ + `<monochrome>` для Android 13+)
 - **Стек:** Kotlin 2.4, XML Views + ViewBinding, Room (схема v4 з індексами), Coroutines/Flow, ViewModel
 - **Тулчейн:** AGP 9.4 (вбудований Kotlin), Gradle 9.7, compileSdk 37; версії — у `gradle/libs.versions.toml`
 
-- **Google Play:** матеріали й чекліст публікації — [`docs/play-store/README.md`](docs/play-store/README.md)
+- **Google Play:** закрите тестування 2.4.4 надіслано на перевірку (6.12.2026), далі 14 днів тесту перед production; матеріали, відповіді в Console й стан — [`docs/play-store/README.md`](docs/play-store/README.md)
 
 ## Основні можливості
 

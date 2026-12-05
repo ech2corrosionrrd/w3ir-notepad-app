@@ -40,6 +40,8 @@
         <item name="w3irChipBg">@color/classic_chip_bg</item>
         <item name="w3irChipSelectedBg">@color/classic_chip_sel_bg</item>
         <item name="w3irChipSelectedText">@color/classic_chip_sel_text</item>
+        <item name="w3irDialogBorder">@color/classic_header_bg</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.W3ir.Dialog</item>
     </style>
 
     <!-- 2. Monochrome LCD theme -->
@@ -66,6 +68,8 @@
         <item name="w3irChipBg">@color/lcd_chip_bg</item>
         <item name="w3irChipSelectedBg">@color/lcd_chip_sel_bg</item>
         <item name="w3irChipSelectedText">@color/lcd_chip_sel_text</item>
+        <item name="w3irDialogBorder">@color/lcd_accent</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.W3ir.Dialog</item>
     </style>
 
     <!-- 3. Modern Dark AMOLED Black Theme -->
@@ -92,5 +96,65 @@
         <item name="w3irChipBg">@color/amoled_chip_bg</item>
         <item name="w3irChipSelectedBg">@color/amoled_chip_sel_bg</item>
         <item name="w3irChipSelectedText">@color/amoled_chip_sel_text</item>
+        <item name="w3irDialogBorder">@color/amoled_highlight_bg</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.W3ir.Dialog</item>
+    </style>
+
+    <!-- One look for every dialog and menu ("Functions", colors, sort, passwords…): the theme's
+         surface with a frame, accent title, bold soft-key-like buttons, finger-sized list rows.
+         Colors come from the screen theme, so Classic, LCD and AMOLED each get their own. -->
+    <style name="ThemeOverlay.W3ir.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="colorAccent">?attr/w3irAccent</item>
+        <item name="colorControlActivated">?attr/w3irAccent</item>
+        <item name="android:textColorPrimary">?attr/w3irTextPrimary</item>
+        <item name="android:textColorSecondary">?attr/w3irTextSecondary</item>
+        <item name="android:textColorAlertDialogListItem">?attr/w3irTextPrimary</item>
+        <item name="android:windowTitleStyle">@style/W3ir.DialogTitle</item>
+        <item name="alertDialogStyle">@style/W3ir.AlertDialog</item>
+        <item name="buttonBarButtonStyle">@style/W3ir.DialogButton</item>
+        <item name="buttonBarPositiveButtonStyle">@style/W3ir.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/W3ir.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/W3ir.DialogButton</item>
+    </style>
+
+    <style name="W3ir.DialogTitle" parent="RtlOverlay.DialogWindowTitle.AppCompat">
+        <item name="android:textAppearance">@style/W3ir.DialogTitle.Text</item>
+    </style>
+
+    <style name="W3ir.DialogTitle.Text" parent="TextAppearance.AppCompat.Title">
+        <item name="android:textColor">?attr/w3irAccent</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="W3ir.AlertDialog" parent="AlertDialog.AppCompat">
+        <item name="listItemLayout">@layout/w3ir_dialog_item</item>
+    </style>
+
+    <style name="W3ir.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/w3irAccent</item>
+    </style>
+
+    <!-- The chosen app font, laid over the screen theme so dialogs use it too (views of the
+         screen itself get it from ThemeHelper.applyFontToViewTree). -->
+    <style name="FontOverlay.W3ir.Pixel" parent="">
+        <item name="android:fontFamily">@font/w3ir_pixel</item>
+        <item name="fontFamily">@font/w3ir_pixel</item>
+        <item name="android:letterSpacing">0.03</item>
+    </style>
+
+    <style name="FontOverlay.W3ir.Monospace" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="FontOverlay.W3ir.System" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 </resources>

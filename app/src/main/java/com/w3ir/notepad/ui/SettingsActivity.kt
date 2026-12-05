@@ -3,17 +3,9 @@ package com.w3ir.notepad.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.text.InputType
 import android.text.format.DateFormat
-import android.graphics.Typeface
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
 import android.view.View
 import android.widget.CompoundButton
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,15 +15,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
 import com.w3ir.notepad.R
-import com.w3ir.notepad.forAppLocale
 import com.w3ir.notepad.databinding.ActivitySettingsBinding
-import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.security.BackupCipher
 import com.w3ir.notepad.security.KeystoreNoteCipher
 import com.w3ir.notepad.util.AppFont
@@ -44,39 +32,9 @@ import com.w3ir.notepad.util.TextUtils
 import com.w3ir.notepad.util.ThemeHelper
 import com.w3ir.notepad.widget.NoteWidgetProvider
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
-
-class SettingsViewModel : ViewModel() {
-    /** Holds the password across Activity rotation while the SAF file picker is open. */
-    var pendingBackupPassword: String? = null
-    /** ZIP/JSON export: include private notes as plain text (explicit choice, after auth). */
-    var exportIncludePrivate: Boolean = false
-    /** Non-null while a long backup encryption/decryption runs (survives rotation). */
-    val busyMessageRes = MutableStateFlow<Int?>(null)
-    val manualBackupRunning = MutableStateFlow(false)
-    private val _toasts = Channel<String>(Channel.BUFFERED)
-    val toasts = _toasts.receiveAsFlow()
-
-    fun emitToast(message: String) {
-        _toasts.trySend(message)
-    }
-
-    fun runBusy(messageRes: Int, block: suspend () -> Unit) {
-        viewModelScope.launch {
-            busyMessageRes.value = messageRes
-            try {
-                block()
-            } finally {
-                busyMessageRes.value = null
-            }
-        }
-    }
-}
 
 class SettingsActivity : BaseActivity() {
 
@@ -86,40 +44,12 @@ class SettingsActivity : BaseActivity() {
 
     private val exportZipLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
-            uri ?: return@registerForActivityResult
-            val appRef = app
-            val includePrivate = vm.exportIncludePrivate
-            vm.runBusy(R.string.saving_status) {
-                val backup = withContext(Dispatchers.IO) { appRef.repository.getActiveNotesForBackup() }
-                val notes = if (includePrivate) backup.notes else backup.notes.filterNot { it.isLocked }
-                val res = withContext(Dispatchers.IO) { BackupManager.exportAllToZip(appRef, uri, notes) }
-                val ctx = appRef.forAppLocale()
-                vm.emitToast(res.fold({ ctx.getString(R.string.export_zip_done, it) }, { ctx.getString(R.string.export_zip_failed) }))
-                val leftOut = backup.notes.size - notes.size
-                if (res.isSuccess && leftOut > 0) vm.emitToast(ctx.getString(R.string.export_private_excluded, leftOut))
-                if (res.isSuccess && backup.skippedLocked > 0) {
-                    vm.emitToast(ctx.resources.getQuantityString(R.plurals.export_skipped_locked, backup.skippedLocked, backup.skippedLocked))
-                }
-            }
+            uri?.let { vm.exportPlaintext(app, it, SettingsViewModel.PlainFormat.ZIP) }
         }
 
     private val exportJsonLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
-            uri ?: return@registerForActivityResult
-            val appRef = app
-            val includePrivate = vm.exportIncludePrivate
-            vm.runBusy(R.string.saving_status) {
-                val backup = withContext(Dispatchers.IO) { appRef.repository.getActiveNotesForBackup() }
-                val notes = if (includePrivate) backup.notes else backup.notes.filterNot { it.isLocked }
-                val res = withContext(Dispatchers.IO) { BackupManager.exportAllToJson(appRef, uri, notes) }
-                val ctx = appRef.forAppLocale()
-                vm.emitToast(res.fold({ ctx.getString(R.string.export_json_done, it) }, { ctx.getString(R.string.export_json_failed) }))
-                val leftOut = backup.notes.size - notes.size
-                if (res.isSuccess && leftOut > 0) vm.emitToast(ctx.getString(R.string.export_private_excluded, leftOut))
-                if (res.isSuccess && backup.skippedLocked > 0) {
-                    vm.emitToast(ctx.resources.getQuantityString(R.plurals.export_skipped_locked, backup.skippedLocked, backup.skippedLocked))
-                }
-            }
+            uri?.let { vm.exportPlaintext(app, it, SettingsViewModel.PlainFormat.JSON) }
         }
 
     private val exportEncryptedLauncher =
@@ -131,21 +61,7 @@ class SettingsActivity : BaseActivity() {
                 toast(getString(R.string.export_encrypted_failed))
                 return@registerForActivityResult
             }
-            val appRef = app
-            vm.runBusy(R.string.busy_encrypting) {
-                val backup = withContext(Dispatchers.IO) { appRef.repository.getActiveNotesForBackup() }
-                val res = withContext(Dispatchers.IO) {
-                    BackupManager.exportAllEncrypted(appRef, uri, backup.notes, password)
-                }
-                val ctx = appRef.forAppLocale()
-                vm.emitToast(res.fold(
-                    { ctx.resources.getQuantityString(R.plurals.export_encrypted_done, it, it) },
-                    { ctx.getString(R.string.export_encrypted_failed) }
-                ))
-                if (res.isSuccess && backup.skippedLocked > 0) {
-                    vm.emitToast(ctx.resources.getQuantityString(R.plurals.export_skipped_locked, backup.skippedLocked, backup.skippedLocked))
-                }
-            }
+            vm.exportEncrypted(app, uri, password)
         }
 
     private val importBackupLauncher =
@@ -158,53 +74,17 @@ class SettingsActivity : BaseActivity() {
                     uri.toString().endsWith(".zip", ignoreCase = true) ||
                     withContext(Dispatchers.IO) { BackupManager.isZipFile(appRef, uri) }
                 if (isZip) {
-                    vm.runBusy(R.string.busy_importing) {
-                        val res = withContext(Dispatchers.IO) {
-                            BackupManager.importFromZip(appRef, uri)
-                                .mapCatching { appRef.repository.importNotes(it) }
-                                .onSuccess {
-                                    ReminderScheduler.rescheduleAll(appRef)
-                                    NoteWidgetProvider.refreshAllWidgets(appRef)
-                                }
+                    vm.importZip(appRef, uri)
+                    return@launch
+                }
+                val rawRes = withContext(Dispatchers.IO) { BackupManager.readBackupText(appRef, uri) }
+                rawRes.onFailure { vm.reportImportFailure(appRef, it) }.onSuccess { raw ->
+                    if (BackupCipher.isEncryptedBackup(raw)) {
+                        SettingsDialogs.showEnterPassword(this@SettingsActivity, R.string.import_password_title) { password ->
+                            vm.importEncrypted(appRef, raw, password)
                         }
-                        emitImportOutcome(appRef, res)
-                    }
-                } else {
-                    val rawRes = withContext(Dispatchers.IO) { BackupManager.readBackupText(appRef, uri) }
-                    rawRes.onFailure { emitImportOutcome(appRef, Result.failure(it)) }.onSuccess { raw ->
-                        if (BackupCipher.isEncryptedBackup(raw)) {
-                            showEnterBackupPasswordDialog { password ->
-                                vm.runBusy(R.string.busy_decrypting) {
-                                    val res = withContext(Dispatchers.Default) {
-                                        runCatching {
-                                            val plain = BackupCipher.decrypt(raw, password)
-                                            val notes = BackupManager.parseJsonBackup(plain)
-                                            val hasLocked = notes.any { it.isLocked }
-                                            withContext(Dispatchers.IO) {
-                                                appRef.repository.importNotes(notes).also {
-                                                    ReminderScheduler.rescheduleAll(appRef)
-                                                    NoteWidgetProvider.refreshAllWidgets(appRef)
-                                                } to hasLocked
-                                            }
-                                        }
-                                    }
-                                    emitImportOutcome(appRef, res.map { it.first }, importedLocked = res.getOrNull()?.second == true)
-                                }
-                            }
-                        } else {
-                            vm.runBusy(R.string.busy_importing) {
-                                val res = withContext(Dispatchers.IO) {
-                                    runCatching { BackupManager.parseJsonBackup(raw) }
-                                        .mapCatching { notes ->
-                                            appRef.repository.importNotes(notes).also {
-                                                ReminderScheduler.rescheduleAll(appRef)
-                                                NoteWidgetProvider.refreshAllWidgets(appRef)
-                                            } to notes.any { it.isLocked }
-                                        }
-                                }
-                                emitImportOutcome(appRef, res.map { it.first }, importedLocked = res.getOrNull()?.second == true)
-                            }
-                        }
+                    } else {
+                        vm.importJson(appRef, raw)
                     }
                 }
             }
@@ -231,7 +111,8 @@ class SettingsActivity : BaseActivity() {
                 bindAutoBackup()
                 return@registerForActivityResult
             }
-            showCreateBackupPasswordDialog(
+            SettingsDialogs.showCreateBackupPassword(
+                this,
                 onCancelled = {
                     runCatching { contentResolver.releasePersistableUriPermission(uri, flags) }
                     bindAutoBackup()
@@ -256,7 +137,7 @@ class SettingsActivity : BaseActivity() {
                         app.prefs.lastAutoBackupError = null
                         app.prefs.autoBackupEnabled = true
                         bindAutoBackup()
-                        runAutoBackupNow()
+                        vm.runAutoBackupNow(app)
                     }
                 }
             )
@@ -329,6 +210,7 @@ class SettingsActivity : BaseActivity() {
             }
             app.prefs.font = newFont
             ThemeHelper.applyFontToViewTree(binding.root, newFont)
+            ThemeHelper.applyFontToTheme(this, newFont)
         }
 
         binding.sbFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -352,7 +234,7 @@ class SettingsActivity : BaseActivity() {
         binding.btnLanguage.setOnClickListener { showLanguageDialog() }
 
         binding.btnAutoBackupKeep.setOnClickListener { showAutoBackupKeepDialog() }
-        binding.btnAutoBackupNow.setOnClickListener { runAutoBackupNow() }
+        binding.btnAutoBackupNow.setOnClickListener { vm.runAutoBackupNow(app) }
         binding.btnCheckBackupPassword.setOnClickListener { showCheckBackupPasswordDialog() }
         binding.btnExportZip.setOnClickListener {
             choosePlaintextExportScope {
@@ -368,7 +250,7 @@ class SettingsActivity : BaseActivity() {
         }
         binding.btnExportEncrypted.setOnClickListener {
             runAfterPrivateNotesAuth {
-                showCreateBackupPasswordDialog { password ->
+                SettingsDialogs.showCreateBackupPassword(this) { password ->
                     vm.pendingBackupPassword = password
                     app.appLock.allowExternalPickerRoundTrip(this)
                     exportEncryptedLauncher.launch(BackupManager.datedFileName(BACKUP_BASE_NAME, "w3ir"))
@@ -379,7 +261,7 @@ class SettingsActivity : BaseActivity() {
             app.appLock.allowExternalPickerRoundTrip(this)
             importBackupLauncher.launch(arrayOf("application/json", "application/zip", "*/*"))
         }
-        binding.btnHelp.setOnClickListener { showHelpDialog() }
+        binding.btnHelp.setOnClickListener { SettingsDialogs.showHelp(this) }
         binding.btnSettingsBack.setOnClickListener { finish() }
         binding.btnHeaderSettingsBack.setOnClickListener { finish() }
     }
@@ -512,28 +394,6 @@ class SettingsActivity : BaseActivity() {
             .show()
     }
 
-    private fun emitImportOutcome(
-        appRef: com.w3ir.notepad.W3irApp,
-        res: Result<com.w3ir.notepad.data.ImportResult>,
-        importedLocked: Boolean = false
-    ) {
-        val ctx = appRef.forAppLocale()
-        res.onSuccess { r ->
-            vm.emitToast(ctx.getString(R.string.import_backup_done, r.imported, r.duplicates))
-            if (importedLocked && r.imported > 0 && !AuthHelper.isAvailable(appRef, appRef.prefs)) {
-                vm.emitToast(ctx.getString(R.string.import_locked_no_auth))
-            }
-        }.onFailure { e ->
-            vm.emitToast(
-                when (e) {
-                    is BackupManager.TooLargeException -> ctx.getString(R.string.import_too_large, e.limitMb)
-                    is BackupCipher.WrongPasswordException -> ctx.getString(R.string.import_wrong_password)
-                    else -> ctx.getString(R.string.import_backup_failed)
-                }
-            )
-        }
-    }
-
     /** Background auto-backups, rotation-surviving busy dialogs, and completion toasts. */
     private fun observeAutoBackupStatus() {
         lifecycleScope.launch {
@@ -620,98 +480,6 @@ class SettingsActivity : BaseActivity() {
             .show()
     }
 
-    private fun runAutoBackupNow() {
-        if (vm.manualBackupRunning.value) return
-        vm.manualBackupRunning.value = true
-        val appRef = app
-        vm.runBusy(R.string.busy_encrypting) {
-            val res = try {
-                withContext(Dispatchers.IO) { AutoBackupManager.runIfDue(appRef, force = true) }
-            } finally {
-                vm.manualBackupRunning.value = false
-            }
-            val ctx = appRef.forAppLocale()
-            res.fold(
-                onSuccess = { outcome ->
-                    vm.emitToast(ctx.resources.getQuantityString(R.plurals.export_encrypted_done, outcome.count, outcome.count))
-                    if (outcome.skippedLocked > 0) {
-                        vm.emitToast(ctx.resources.getQuantityString(R.plurals.export_skipped_locked, outcome.skippedLocked, outcome.skippedLocked))
-                    }
-                },
-                onFailure = { e ->
-                    val reason = ctx.getString(AutoBackupManager.classify(e).messageRes)
-                    vm.emitToast(ctx.getString(R.string.auto_backup_error_status, reason))
-                }
-            )
-        }
-    }
-
-    /**
-     * Password + confirmation in one dialog. A too-short or mismatching password is shown under the
-     * field and the dialog stays open, so nothing has to be typed again.
-     */
-    private fun showCreateBackupPasswordDialog(
-        onCancelled: () -> Unit = {},
-        onConfirmed: (String) -> Unit
-    ) {
-        val password = passwordInput(getString(R.string.backup_password_hint_new))
-        val confirm = passwordInput(getString(R.string.backup_password_confirm_title))
-        val fields = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(password)
-            addView(confirm)
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.backup_password_title)
-            .setMessage(R.string.backup_password_warning)
-            .setView(fields)
-            .setPositiveButton(android.R.string.ok, null) // set below: must not auto-dismiss
-            .setNegativeButton(android.R.string.cancel) { _, _ -> onCancelled() }
-            .setOnCancelListener { onCancelled() }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val pw = password.text.toString()
-                when {
-                    pw.length < BackupCipher.MIN_PASSWORD_LENGTH -> {
-                        password.error = getString(R.string.backup_password_too_short)
-                        password.requestFocus()
-                    }
-                    confirm.text.toString() != pw -> {
-                        confirm.error = getString(R.string.backup_password_mismatch)
-                        confirm.requestFocus()
-                    }
-                    else -> {
-                        dialog.dismiss()
-                        onConfirmed(pw)
-                    }
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun showEnterBackupPasswordDialog(onEntered: (String) -> Unit) {
-        val input = passwordInput(getString(R.string.backup_password_hint))
-        AlertDialog.Builder(this)
-            .setTitle(R.string.import_password_title)
-            .setView(input)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val pw = input.text.toString()
-                if (pw.isNotEmpty()) onEntered(pw)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun passwordInput(hintText: String) = EditText(this).apply {
-        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        hint = hintText
-        val h = ThemeHelper.dp(this@SettingsActivity, 20)
-        val v = ThemeHelper.dp(this@SettingsActivity, 12)
-        setPadding(h, v, h, v)
-    }
-
     /**
      * ZIP and JSON are plain text. Private notes are left out unless the user explicitly includes
      * them (and then confirms identity); the encrypted .w3ir backup is the way to move them.
@@ -743,25 +511,19 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun showCheckBackupPasswordDialog() {
-        val input = passwordInput(getString(R.string.backup_password_hint))
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_check_backup_password)
-            .setView(input)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val typed = input.text.toString()
-                lifecycleScope.launch {
-                    val result = withContext(Dispatchers.IO) { AutoBackupManager.checkPassword(app, typed) }
-                    val message = when (result) {
-                        AutoBackupManager.PasswordCheck.MATCH -> getString(R.string.backup_password_check_ok)
-                        AutoBackupManager.PasswordCheck.MISMATCH -> getString(R.string.backup_password_check_wrong)
-                        AutoBackupManager.PasswordCheck.UNREADABLE ->
-                            getString(R.string.auto_backup_err_password).replaceFirstChar { it.titlecase(Locale.getDefault()) }
-                    }
-                    Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_LONG).show()
+        // An empty check still answers ("wrong password") instead of doing nothing
+        SettingsDialogs.showEnterPassword(this, R.string.action_check_backup_password, allowEmpty = true) { typed ->
+            lifecycleScope.launch {
+                val result = withContext(Dispatchers.IO) { AutoBackupManager.checkPassword(app, typed) }
+                val message = when (result) {
+                    AutoBackupManager.PasswordCheck.MATCH -> getString(R.string.backup_password_check_ok)
+                    AutoBackupManager.PasswordCheck.MISMATCH -> getString(R.string.backup_password_check_wrong)
+                    AutoBackupManager.PasswordCheck.UNREADABLE ->
+                        getString(R.string.auto_backup_err_password).replaceFirstChar { it.titlecase(Locale.getDefault()) }
                 }
+                Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_LONG).show()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
     }
 
     // ---- About -----------------------------------------------------------------------------
@@ -769,51 +531,8 @@ class SettingsActivity : BaseActivity() {
     private fun bindAbout() {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
         binding.tvAboutVersion.text = getString(R.string.about_version, version)
-        binding.btnFontLicense.setOnClickListener { showFontLicense() }
-        binding.btnAppBookVoices.setOnClickListener { openStorePage(BOOKVOICES_PACKAGE) }
-    }
-
-    private fun showFontLicense() {
-        val text = resources.openRawResource(R.raw.pixelify_sans_ofl).bufferedReader().use { it.readText() }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.about_font_license)
-            .setMessage(text)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
-    }
-
-    /**
-     * Opens the app's Google Play page (or the web page when there is no Play Store). Nothing is
-     * loaded in advance: the list is static and W3ir has no internet permission.
-     */
-    private fun openStorePage(packageId: String) {
-        val market = Intent(Intent.ACTION_VIEW, "market://details?id=$packageId".toUri())
-        val web = Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageId".toUri())
-        if (runCatching { startActivity(market) }.isFailure) {
-            runCatching { startActivity(web) }.onFailure { toast(getString(R.string.open_link_failed)) }
-        }
-    }
-
-    /** Each "Heading: text" paragraph gets its heading in bold on its own line. */
-    private fun showHelpDialog() {
-        val help = SpannableStringBuilder()
-        TextUtils.helpSections(getString(R.string.help_content)).forEachIndexed { index, (heading, body) ->
-            if (index > 0) help.append("\n\n")
-            if (heading.isNotEmpty()) {
-                val start = help.length
-                help.append(heading)
-                help.setSpan(StyleSpan(Typeface.BOLD), start, help.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                help.setSpan(RelativeSizeSpan(1.08f), start, help.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                help.append("\n")
-            }
-            // The text used to follow "Heading:" in lower case; on its own line it starts a sentence
-            help.append(if (heading.isNotEmpty()) body.replaceFirstChar { it.titlecase(Locale.getDefault()) } else body)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_help)
-            .setMessage(help)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        binding.btnFontLicense.setOnClickListener { SettingsDialogs.showFontLicense(this) }
+        binding.btnAppBookVoices.setOnClickListener { SettingsDialogs.openStorePage(this, BOOKVOICES_PACKAGE) }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()

@@ -6,8 +6,6 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,7 +28,6 @@ import com.w3ir.notepad.util.AutoBackupManager
 import com.w3ir.notepad.util.ClipboardHelper
 import com.w3ir.notepad.util.BackupManager
 import com.w3ir.notepad.util.SortOrder
-import com.w3ir.notepad.util.TextUtils
 import com.w3ir.notepad.util.ThemeHelper
 import com.w3ir.notepad.widget.NoteWidgetProvider
 import kotlinx.coroutines.Dispatchers
@@ -49,10 +46,7 @@ class MainActivity : BaseActivity() {
     private var appliedFont: AppFont = AppFont.MONOSPACE
     private var appliedFontSize: Float = 16f
 
-    private var renderedTags: List<String>? = null
-    private var renderedSelectedTag: String? = null
-    private var renderedColors: List<Int>? = null
-    private var renderedSelectedColor: Int? = null
+    private lateinit var chips: FilterChipsRenderer
     private var undoBannerJob: Job? = null
 
     /** Intent waiting for the lock gate (shared text, opened file, widget/notification target). */
@@ -101,6 +95,17 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setScreenContent(binding.root, binding.headerBar)
 
+        chips = FilterChipsRenderer(
+            context = this,
+            scrollView = binding.tagScrollView,
+            container = binding.tagContainer,
+            onAll = {
+                vm.selectedTag.value = null
+                vm.selectedColor.value = null
+            },
+            onColor = { vm.selectedColor.value = it },
+            onTag = { vm.selectedTag.value = it }
+        )
         setupRecyclerView()
         setupSearch()
         setupButtons()
@@ -135,7 +140,7 @@ class MainActivity : BaseActivity() {
             appliedFontSize = app.prefs.fontSizeSp
             ThemeHelper.applyFontToViewTree(binding.root, appliedFont)
             applyVisualPreferences()
-            renderedTags = null // force chip rebuild with the new font
+            chips.invalidate() // rebuild with the new font
             vm.uiState.value?.let { render(it) }
         }
         updateSoftKeyVisibility()
@@ -249,7 +254,7 @@ class MainActivity : BaseActivity() {
         if (vm.selectedColor.value != null && state.selectedColor == null) vm.selectedColor.value = null
         adapter.submit(state.notes, state.query)
         binding.tvNoteCount.text = state.notes.size.toString()
-        renderTagChips(state.tags, state.selectedTag, state.colors, state.selectedColor)
+        chips.render(state.tags, state.selectedTag, state.colors, state.selectedColor, appliedFont)
         if (vm.selectionMode) {
             val visibleCount = state.notes.count { it.note.id in vm.selectedNoteIds }
             binding.tvSelectionCount.text = getString(R.string.selection_count, visibleCount)
@@ -329,106 +334,6 @@ class MainActivity : BaseActivity() {
         val fallback = if (app.prefs.showSoftKeys) View.GONE else View.VISIBLE
         binding.btnHeaderNew.visibility = fallback
         binding.btnHeaderMenu.visibility = fallback
-    }
-
-    private fun renderTagChips(
-        tags: List<String>,
-        selectedTag: String?,
-        colors: List<Int>,
-        selectedColor: Int?
-    ) {
-        if (tags == renderedTags && selectedTag == renderedSelectedTag &&
-            colors == renderedColors && selectedColor == renderedSelectedColor
-        ) return
-        renderedTags = tags
-        renderedSelectedTag = selectedTag
-        renderedColors = colors
-        renderedSelectedColor = selectedColor
-
-        if (tags.isEmpty() && colors.isEmpty()) {
-            binding.tagScrollView.visibility = View.GONE
-            return
-        }
-        binding.tagScrollView.visibility = View.VISIBLE
-        binding.tagContainer.removeAllViews()
-
-        val chipBg = ThemeHelper.resolveColor(this, R.attr.w3irChipBg)
-        val chipText = ThemeHelper.resolveColor(this, R.attr.w3irTextPrimary)
-        val chipSelBg = ThemeHelper.resolveColor(this, R.attr.w3irChipSelectedBg)
-        val chipSelText = ThemeHelper.resolveColor(this, R.attr.w3irChipSelectedText)
-        val padH = ThemeHelper.dp(this, 10)
-        val padV = ThemeHelper.dp(this, 5)
-        val gap = ThemeHelper.dp(this, 6)
-        val chipHeight = ThemeHelper.dp(this, 32)
-        val colorNames = resources.getStringArray(R.array.color_labels)
-
-        // "All" chip clears both tag and color filters
-        val allChosen = selectedTag == null && selectedColor == null
-        binding.tagContainer.addView(TextView(this).apply {
-            text = getString(R.string.tag_all)
-            textSize = 12f
-            minHeight = chipHeight
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(padH, padV, padH, padV)
-            setBackgroundColor(if (allChosen) chipSelBg else chipBg)
-            setTextColor(if (allChosen) chipSelText else chipText)
-            isSelected = allChosen
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = gap }
-            setOnClickListener {
-                vm.selectedTag.value = null
-                vm.selectedColor.value = null
-            }
-        })
-
-        // Compact color filter chips (shown only for colors currently used by notes)
-        colors.forEach { colorIndex ->
-            val chosen = selectedColor == colorIndex
-            val dotColor = ThemeHelper.resolveLabelColor(this, colorIndex)
-            val tv = TextView(this).apply {
-                text = if (chosen) "● ✓" else "●"
-                textSize = 13f
-                minHeight = chipHeight
-                minWidth = chipHeight
-                gravity = android.view.Gravity.CENTER
-                setPadding(padH, padV, padH, padV)
-                setBackgroundColor(if (chosen) chipSelBg else chipBg)
-                setTextColor(dotColor)
-                contentDescription = colorNames.getOrNull(colorIndex) ?: getString(R.string.action_color)
-                isSelected = chosen
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = gap }
-                setOnClickListener {
-                    vm.selectedColor.value = if (chosen) null else colorIndex
-                }
-            }
-            binding.tagContainer.addView(tv)
-        }
-
-        tags.forEach { tag ->
-            val chosen = selectedTag == tag
-            val tv = TextView(this).apply {
-                text = tag
-                textSize = 12f
-                minHeight = chipHeight
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(padH, padV, padH, padV)
-                setBackgroundColor(if (chosen) chipSelBg else chipBg)
-                setTextColor(if (chosen) chipSelText else chipText)
-                isSelected = chosen // announced by TalkBack as "selected"
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = gap }
-                setOnClickListener { vm.selectedTag.value = if (chosen) null else tag }
-            }
-            binding.tagContainer.addView(tv)
-        }
-        ThemeHelper.applyFontToViewTree(binding.tagContainer, appliedFont)
     }
 
     // ---- Navigation ---------------------------------------------------------------------
@@ -566,15 +471,16 @@ class MainActivity : BaseActivity() {
                 when (which) {
                     0 -> lifecycleScope.launch { app.repository.setPinned(note.id, !note.isPinned) }
                     1 -> toggleLock(note)
-                    2 -> showColorPickerDialog(note)
-                    3 -> withDecrypted(note) { shareText(it) }
+                    2 -> NoteDialogs.showColorPicker(this, note.colorLabel) { index ->
+                        lifecycleScope.launch { app.repository.setColorLabel(note.id, index) }
+                    }
+                    3 -> withDecrypted(note) { NoteDialogs.shareText(this, it) }
                     4 -> withDecrypted(note) { ClipboardHelper.copy(this, it, sensitive = note.isLocked) }
                     5 -> withDecrypted(note) { text ->
                         vm.pendingExportText = text
                         vm.pendingExportNoteId = note.id
-                        val title = text.lineSequence().firstOrNull { it.isNotBlank() } ?: "note"
                         app.appLock.allowExternalPickerRoundTrip(this)
-                        exportTxtLauncher.launch(BackupManager.datedFileName(TextUtils.sanitizeFileName(title), "txt"))
+                        exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
                     }
                     6 -> enterSelectionMode(note.id)
                     7 -> withNoteAccess(note) { trashNoteWithUndo(note) }
@@ -742,24 +648,6 @@ class MainActivity : BaseActivity() {
                 dialog.dismiss()
             }
             .show()
-    }
-
-    private fun showColorPickerDialog(note: NoteEntity) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_color)
-            .setSingleChoiceItems(resources.getStringArray(R.array.color_labels), note.colorLabel) { d, index ->
-                lifecycleScope.launch { app.repository.setColorLabel(note.id, index) }
-                d.dismiss()
-            }
-            .show()
-    }
-
-    private fun shareText(text: String) {
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-        startActivity(Intent.createChooser(sendIntent, getString(R.string.action_share)))
     }
 
     // ---- Incoming intents -------------------------------------------------------------------

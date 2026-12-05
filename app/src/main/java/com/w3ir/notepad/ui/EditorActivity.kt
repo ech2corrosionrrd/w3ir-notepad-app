@@ -10,10 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
-import android.text.Spannable
 import android.text.TextWatcher
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
@@ -31,7 +28,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.w3ir.notepad.R
 import com.w3ir.notepad.databinding.ActivityEditorBinding
-import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.reminder.Repeat
 import com.w3ir.notepad.util.AuthHelper
 import com.w3ir.notepad.util.BackupManager
@@ -54,9 +50,7 @@ class EditorActivity : BaseActivity() {
     private var pendingStartVoice = false
     private var isRestoring = false
 
-    private var findMatches: List<Int> = emptyList()
-    private var currentFindIndex: Int = -1
-    private val activeFindSpans = mutableListOf<Any>()
+    private lateinit var finder: FindReplaceController
 
     private val notifPermLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -66,23 +60,10 @@ class EditorActivity : BaseActivity() {
                 // otherwise the reminder button silently does nothing forever.
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ->
-                    offerNotificationSettings()
+                    ReminderPrompts.offerNotificationSettings(this)
                 else -> Toast.makeText(this, R.string.notif_permission_denied, Toast.LENGTH_SHORT).show()
             }
         }
-
-    private fun offerNotificationSettings() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.notif_permission_denied)
-            .setMessage(R.string.notif_permission_settings_message)
-            .setPositiveButton(R.string.exact_alarm_open) { _, _ ->
-                val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
-                runCatching { startActivity(intent) }
-            }
-            .setNegativeButton(R.string.exact_alarm_later, null)
-            .show()
-    }
 
     private val voiceInputLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -119,6 +100,7 @@ class EditorActivity : BaseActivity() {
         // The ViewModel is the source of truth; don't let EditText restore stale text on its own
         binding.etContent.isSaveEnabled = false
 
+        finder = FindReplaceController(this, binding, currentText = { vm.currentText }, applyEdit = ::applyEdit)
         applyPreferences()
         setupListeners()
         observeSaveState()
@@ -257,17 +239,13 @@ class EditorActivity : BaseActivity() {
                         suppressWatcher = false
                         vm.onTextEdited(updated)
                         updateCounterAndUndoUi()
-                        if (binding.findReplaceBar.visibility == View.VISIBLE) {
-                            refreshFindMatches(jumpToFirst = false, scroll = false)
-                        }
+                        finder.onTextChanged()
                         return
                     }
                 }
                 vm.onTextEdited(s.toString())
                 updateCounterAndUndoUi()
-                if (binding.findReplaceBar.visibility == View.VISIBLE) {
-                    refreshFindMatches(jumpToFirst = false, scroll = false)
-                }
+                finder.onTextChanged()
             }
         })
 
@@ -291,21 +269,12 @@ class EditorActivity : BaseActivity() {
         binding.btnQuickTimestamp.setOnClickListener {
             insertAtCursor(EditorFeaturesHelper.formatCurrentTimestamp(this))
         }
-        binding.btnQuickFind.setOnClickListener { toggleFindReplaceBar() }
+        binding.btnQuickFind.setOnClickListener {
+            if (isViewMode) toggleViewEditMode()
+            finder.toggle()
+        }
 
-        // Find & Replace controls
-        binding.etFindQuery.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                refreshFindMatches(jumpToFirst = true)
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
-        binding.btnFindPrev.setOnClickListener { jumpToPrevMatch() }
-        binding.btnFindNext.setOnClickListener { jumpToNextMatch() }
-        binding.btnCloseFind.setOnClickListener { closeFindReplaceBar() }
-        binding.btnReplaceOne.setOnClickListener { replaceCurrentMatch() }
-        binding.btnReplaceAll.setOnClickListener { replaceAllMatches() }
+        finder.setup()
     }
 
     private fun saveAndFinish() {
@@ -328,18 +297,14 @@ class EditorActivity : BaseActivity() {
         cursor?.let { binding.etContent.setSelection(it.coerceIn(0, text.length)) }
         vm.applyProgrammaticEdit(text)
         updateCounterAndUndoUi()
-        if (binding.findReplaceBar.visibility == View.VISIBLE) {
-            refreshFindMatches(jumpToFirst = false, scroll = false)
-        }
+        finder.onTextChanged()
         if (isViewMode) renderViewMode()
     }
 
     private fun applyHistoryText(text: String) {
         setTextSilently(text, cursorAtEnd = true)
         updateCounterAndUndoUi()
-        if (binding.findReplaceBar.visibility == View.VISIBLE) {
-            refreshFindMatches(jumpToFirst = false, scroll = false)
-        }
+        finder.onTextChanged()
         if (isViewMode) renderViewMode()
     }
 
@@ -484,7 +449,9 @@ class EditorActivity : BaseActivity() {
                     updateToggleIcons()
                     updateReminderBanner()
                     Toast.makeText(this@EditorActivity, R.string.reminder_set, Toast.LENGTH_SHORT).show()
-                    if (!offerExactAlarmsIfNeeded()) offerMiuiAutostartOnce()
+                    if (!ReminderPrompts.offerExactAlarmsIfNeeded(this@EditorActivity)) {
+                        ReminderPrompts.offerMiuiAutostartOnce(this@EditorActivity, app.prefs)
+                    }
                 }
             }
         }
@@ -503,58 +470,6 @@ class EditorActivity : BaseActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    /**
-     * Android 12+ can deny exact alarms (by default on 14+): reminders would then arrive
-     * minutes late. Explain and offer the system switch once per reminder set.
-     */
-    /** @return true if the dialog was shown. */
-    private fun offerExactAlarmsIfNeeded(): Boolean {
-        if (ReminderScheduler.canScheduleExact(this)) return false
-        val intent = ReminderScheduler.exactAlarmSettingsIntent(this) ?: return false
-        AlertDialog.Builder(this)
-            .setTitle(R.string.exact_alarm_title)
-            .setMessage(R.string.exact_alarm_message)
-            .setPositiveButton(R.string.exact_alarm_open) { _, _ ->
-                runCatching { startActivity(intent) }
-            }
-            .setNegativeButton(R.string.exact_alarm_later, null)
-            .show()
-        return true
-    }
-
-    /**
-     * Xiaomi / Redmi / POCO (MIUI, HyperOS) block "Autostart" for new apps, so after a reboot the
-     * system never delivers BOOT_COMPLETED and reminders come back only when the app is opened.
-     * The state cannot be read, so explain it once and open the right screen.
-     */
-    private fun offerMiuiAutostartOnce() {
-        if (!isXiaomiFamily() || app.prefs.miuiAutostartHintShown) return
-        app.prefs.miuiAutostartHintShown = true
-        AlertDialog.Builder(this)
-            .setTitle(R.string.miui_autostart_title)
-            .setMessage(R.string.miui_autostart_message)
-            .setPositiveButton(R.string.exact_alarm_open) { _, _ -> openAutostartSettings() }
-            .setNegativeButton(R.string.exact_alarm_later, null)
-            .show()
-    }
-
-    private fun isXiaomiFamily(): Boolean =
-        listOf(Build.MANUFACTURER, Build.BRAND).any { it.equals("Xiaomi", true) || it.equals("Redmi", true) || it.equals("POCO", true) }
-
-    private fun openAutostartSettings() {
-        val autostart = Intent().setComponent(
-            android.content.ComponentName(
-                "com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity"
-            )
-        )
-        val appDetails = Intent(
-            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.fromParts("package", packageName, null)
-        )
-        if (runCatching { startActivity(autostart) }.isFailure) runCatching { startActivity(appDetails) }
     }
 
     private fun clearReminder() {
@@ -594,21 +509,14 @@ class EditorActivity : BaseActivity() {
             .setItems(items) { _, which ->
                 val text = vm.currentText
                 when (which) {
-                    0 -> {
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, text)
-                        }
-                        startActivity(Intent.createChooser(sendIntent, getString(R.string.action_share)))
-                    }
+                    0 -> NoteDialogs.shareText(this, text)
                     1 -> ClipboardHelper.copy(this, text, sensitive = vm.isLocked)
                     2 -> {
-                        val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() } ?: "note"
                         app.appLock.allowExternalPickerRoundTrip(this)
-                        exportTxtLauncher.launch(BackupManager.datedFileName(TextUtils.sanitizeFileName(firstLine), "txt"))
+                        exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
                     }
-                    3 -> showStatsDialog(text)
-                    4 -> showColorDialog()
+                    3 -> NoteDialogs.showStats(this, text)
+                    4 -> NoteDialogs.showColorPicker(this, vm.colorLabel) { vm.setColorLabel(it) }
                     5 -> {
                         vm.setPinned(!vm.isPinned)
                         updateToggleIcons()
@@ -616,33 +524,6 @@ class EditorActivity : BaseActivity() {
                     6 -> toggleLock()
                     7 -> deleteCurrentNote()
                 }
-            }
-            .show()
-    }
-
-    private fun showStatsDialog(text: String) {
-        val s = TextUtils.computeStats(text)
-        val tags = TextUtils.extractTags(text)
-        val msg = buildString {
-            appendLine(getString(R.string.stats_chars, s.chars))
-            appendLine(getString(R.string.stats_chars_no_spaces, s.charsNoSpaces))
-            appendLine(getString(R.string.stats_words, s.words))
-            appendLine(getString(R.string.stats_lines, s.lines))
-            if (tags.isNotEmpty()) appendLine(getString(R.string.stats_tags, tags.joinToString(" ")))
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_stats)
-            .setMessage(msg.trim())
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
-    }
-
-    private fun showColorDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_color)
-            .setSingleChoiceItems(resources.getStringArray(R.array.color_labels), vm.colorLabel) { d, index ->
-                vm.setColorLabel(index)
-                d.dismiss()
             }
             .show()
     }
@@ -679,116 +560,6 @@ class EditorActivity : BaseActivity() {
         val lo = minOf(start, end)
         editable.replace(lo, maxOf(start, end), snippet) // TextWatcher records it
         binding.etContent.setSelection((lo + snippet.length).coerceAtMost(editable.length))
-    }
-
-    private fun toggleFindReplaceBar() {
-        if (isViewMode) toggleViewEditMode()
-        val show = binding.findReplaceBar.visibility != View.VISIBLE
-        if (show) {
-            binding.findReplaceBar.visibility = View.VISIBLE
-            binding.etFindQuery.requestFocus()
-            refreshFindMatches(jumpToFirst = false)
-        } else {
-            closeFindReplaceBar()
-        }
-    }
-
-    private fun closeFindReplaceBar() {
-        binding.findReplaceBar.visibility = View.GONE
-        clearFindHighlights()
-        binding.etContent.requestFocus()
-    }
-
-    private fun clearFindHighlights() {
-        val editable = binding.etContent.text
-        activeFindSpans.forEach { editable.removeSpan(it) }
-        activeFindSpans.clear()
-    }
-
-    private fun refreshFindMatches(jumpToFirst: Boolean, scroll: Boolean = true) {
-        val q = binding.etFindQuery.text.toString()
-        findMatches = EditorFeaturesHelper.findMatchIndices(vm.currentText, q)
-        if (findMatches.isEmpty()) {
-            currentFindIndex = -1
-            clearFindHighlights()
-            binding.tvFindCount.text = getString(R.string.find_count, 0, 0)
-            return
-        }
-        currentFindIndex = if (jumpToFirst || currentFindIndex !in findMatches.indices) 0 else currentFindIndex
-        highlightCurrentMatch(q.length, scroll = scroll)
-    }
-
-    private fun jumpToNextMatch() {
-        if (findMatches.isEmpty()) {
-            refreshFindMatches(jumpToFirst = true)
-            return
-        }
-        currentFindIndex = (currentFindIndex + 1) % findMatches.size
-        highlightCurrentMatch(binding.etFindQuery.text.length)
-    }
-
-    private fun jumpToPrevMatch() {
-        if (findMatches.isEmpty()) {
-            refreshFindMatches(jumpToFirst = true)
-            return
-        }
-        currentFindIndex = (currentFindIndex - 1 + findMatches.size) % findMatches.size
-        highlightCurrentMatch(binding.etFindQuery.text.length)
-    }
-
-    private fun highlightCurrentMatch(length: Int, scroll: Boolean = true) {
-        if (currentFindIndex !in findMatches.indices) return
-        clearFindHighlights()
-        val editable = binding.etContent.text
-        val start = findMatches[currentFindIndex].coerceIn(0, editable.length)
-        val end = (start + length).coerceIn(start, editable.length)
-        if (start < end) {
-            val bgSpan = BackgroundColorSpan(ThemeHelper.resolveColor(this, R.attr.w3irHighlightBg))
-            val fgSpan = ForegroundColorSpan(ThemeHelper.resolveColor(this, R.attr.w3irHighlightText))
-            editable.setSpan(bgSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            editable.setSpan(fgSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            activeFindSpans.add(bgSpan)
-            activeFindSpans.add(fgSpan)
-            if (scroll) {
-                // Scroll to the match without stealing focus from etFindQuery
-                binding.etContent.layout?.let { layout ->
-                    val line = layout.getLineForOffset(start)
-                    val y = (layout.getLineTop(line) - binding.editorScrollView.height / 3).coerceAtLeast(0)
-                    binding.editorScrollView.smoothScrollTo(0, y)
-                }
-            }
-        }
-        binding.tvFindCount.text = getString(R.string.find_count, currentFindIndex + 1, findMatches.size)
-    }
-
-    private fun replaceCurrentMatch() {
-        val q = binding.etFindQuery.text.toString()
-        if (q.isEmpty()) return
-        findMatches = EditorFeaturesHelper.findMatchIndices(vm.currentText, q)
-        if (currentFindIndex !in findMatches.indices) return
-        val start = findMatches[currentFindIndex]
-        val end = start + q.length
-        if (start < 0 || end > vm.currentText.length || start >= end) return
-        val replacement = binding.etReplaceQuery.text.toString()
-        val updated = vm.currentText.replaceRange(start, end, replacement)
-        applyEdit(updated, start + replacement.length)
-        // Advance to the first match after the inserted replacement (avoids infinite loop on "a" -> "aa")
-        val nextAfter = start + replacement.length
-        if (findMatches.isNotEmpty()) {
-            val nextIdx = findMatches.indexOfFirst { it >= nextAfter }
-            currentFindIndex = if (nextIdx >= 0) nextIdx else 0
-            highlightCurrentMatch(q.length)
-        }
-    }
-
-    private fun replaceAllMatches() {
-        val q = binding.etFindQuery.text.toString()
-        if (q.isEmpty()) return
-        val count = EditorFeaturesHelper.findMatchIndices(vm.currentText, q).size
-        if (count == 0) return
-        applyEdit(vm.currentText.replace(q, binding.etReplaceQuery.text.toString(), ignoreCase = true))
-        refreshFindMatches(jumpToFirst = false)
-        Toast.makeText(this, getString(R.string.replaced_count, count), Toast.LENGTH_SHORT).show()
     }
 
     private fun deleteCurrentNote() {
