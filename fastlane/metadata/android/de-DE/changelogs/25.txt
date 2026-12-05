@@ -1,0 +1,3 @@
+• Erinnerung direkt aus der Benachrichtigung verschieben: 15 Min., 1 Std. oder auf morgen
+• Filter „☐ Offene Aufgaben“ zeigt Checklisten mit offenen Punkten
+• An W3ir geteilter Text wird zur neuen Notiz oder ans Ende einer vorhandenen angehängt

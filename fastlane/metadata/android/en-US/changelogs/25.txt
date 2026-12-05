@@ -1,0 +1,3 @@
+• Snooze a reminder right from its notification: 15 min, 1 hour or tomorrow
+• "☐ Open tasks" filter shows checklists with unticked items
+• Text shared into W3ir can start a new note or be added to the end of an existing one

@@ -182,6 +182,17 @@ object TextUtils {
         return if (text.isBlank()) s else "$s\n$text"
     }
 
+    /** Shared text added to the end of an existing note, after a blank line. */
+    fun appendSharedText(existing: String, addition: String): String {
+        val head = existing.trimEnd()
+        val tail = addition.trim('\n', '\r')
+        return when {
+            head.isEmpty() -> tail
+            tail.isBlank() -> existing
+            else -> "$head\n\n$tail"
+        }
+    }
+
     fun sanitizeFileName(rawTitle: String, fallback: String = "note"): String {
         val cleaned = rawTitle
             .replace(Regex("""[\\/:*?"<>|\r\n\t]"""), "_")

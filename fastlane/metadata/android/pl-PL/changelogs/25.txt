@@ -1,0 +1,3 @@
+• Odkładanie przypomnienia prosto z powiadomienia: 15 min, 1 godz. lub na jutro
+• Filtr „☐ Otwarte zadania” pokazuje listy z niezaznaczonymi punktami
+• Tekst udostępniony do W3ir można zapisać jako nową notatkę lub dopisać na koniec istniejącej

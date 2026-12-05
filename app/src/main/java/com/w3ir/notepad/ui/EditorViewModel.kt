@@ -88,6 +88,27 @@ class EditorViewModel(
         return LoadResult.OK
     }
 
+    /**
+     * The note may have changed while this editor was in the background (text shared into W3ir and
+     * appended to it from another screen). Without unsaved local edits, take the stored text, so
+     * the next autosave does not write the stale copy back. Returns the new text, or null.
+     */
+    suspend fun reloadIfChangedElsewhere(): String? {
+        if (!isLoaded || discarded || noteId <= 0L) return null
+        val fresh = withContext(Dispatchers.IO) {
+            repo.withWriteLock {
+                if (discarded || currentText != lastSavedText) return@withWriteLock null
+                val stored = repo.getNoteDecrypted(noteId) ?: return@withWriteLock null
+                if (stored.isDeleted || stored.content == lastSavedText) return@withWriteLock null
+                lastSavedText = stored.content
+                currentText = stored.content
+                stored.content
+            }
+        } ?: return null
+        undoRedo.reset(fresh)
+        return fresh
+    }
+
     /** User typed. */
     fun onTextEdited(text: String) {
         if (text == currentText) return

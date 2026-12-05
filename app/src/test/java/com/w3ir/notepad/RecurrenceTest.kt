@@ -86,4 +86,25 @@ class RecurrenceTest {
         assertEquals(Repeat.entries.size, Regex("<item>").findAll(labels).count())
         assertEquals(Repeat.NONE, Repeat.fromCode(99))
     }
+
+    @Test
+    fun snoozeTarget_oneOffMovesToSnoozeTime() {
+        assertEquals(t("2026-03-01T09:15"), Recurrence.snoozeTarget(t("2026-03-01T09:15"), Repeat.NONE, null))
+    }
+
+    @Test
+    fun snoozeTarget_repeatingFiresAtSnoozeThenContinuesFromAnchor() {
+        // Monthly on the 31st: after the January alarm the series already points at 28 February
+        val feb = t("2026-02-28T09:00")
+        val snooze = t("2026-01-31T10:00")
+        assertEquals(snooze, Recurrence.snoozeTarget(snooze, Repeat.MONTHLY, feb))
+        // When the snoozed alarm fires, the next occurrence is again counted from the anchor
+        assertEquals("2026-02-28T09:00", next("2026-01-31T09:00", Repeat.MONTHLY, "2026-01-31T10:00"))
+    }
+
+    @Test
+    fun snoozeTarget_keepsNextOccurrenceWhenItComesFirst() {
+        val nextDaily = t("2026-03-02T09:00")
+        assertEquals(nextDaily, Recurrence.snoozeTarget(t("2026-03-02T09:05"), Repeat.DAILY, nextDaily))
+    }
 }

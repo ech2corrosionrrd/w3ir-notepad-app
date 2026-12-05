@@ -11,7 +11,8 @@ import com.w3ir.notepad.util.AppFont
 import com.w3ir.notepad.util.ThemeHelper
 
 /**
- * The filter row above the note list: "All", one dot per used color label, one chip per tag.
+ * The filter row above the note list: "All", "open tasks" (when a checklist has unticked items),
+ * one dot per used color label, one chip per tag.
  * Rebuilds the views only when the data or the selection actually changed.
  */
 class FilterChipsRenderer(
@@ -20,28 +21,35 @@ class FilterChipsRenderer(
     private val container: LinearLayout,
     private val onAll: () -> Unit,
     private val onColor: (Int?) -> Unit,
-    private val onTag: (String?) -> Unit
+    private val onTag: (String?) -> Unit,
+    private val onOpenTasks: (Boolean) -> Unit
 ) {
     private var renderedTags: List<String>? = null
     private var renderedSelectedTag: String? = null
     private var renderedColors: List<Int>? = null
     private var renderedSelectedColor: Int? = null
+    private var renderedTasks: Pair<Boolean, Boolean>? = null
 
     /** The next [render] rebuilds the chips (e.g. after a font change). */
     fun invalidate() {
         renderedTags = null
     }
 
-    fun render(tags: List<String>, selectedTag: String?, colors: List<Int>, selectedColor: Int?, font: AppFont) {
+    fun render(
+        tags: List<String>, selectedTag: String?, colors: List<Int>, selectedColor: Int?,
+        hasOpenTasks: Boolean, openTasksOnly: Boolean, font: AppFont
+    ) {
+        val tasks = hasOpenTasks to openTasksOnly
         if (tags == renderedTags && selectedTag == renderedSelectedTag &&
-            colors == renderedColors && selectedColor == renderedSelectedColor
+            colors == renderedColors && selectedColor == renderedSelectedColor && tasks == renderedTasks
         ) return
+        renderedTasks = tasks
         renderedTags = tags
         renderedSelectedTag = selectedTag
         renderedColors = colors
         renderedSelectedColor = selectedColor
 
-        if (tags.isEmpty() && colors.isEmpty()) {
+        if (tags.isEmpty() && colors.isEmpty() && !hasOpenTasks) {
             scrollView.visibility = View.GONE
             return
         }
@@ -52,8 +60,14 @@ class FilterChipsRenderer(
         val colorNames = context.resources.getStringArray(R.array.color_labels)
 
         // "All" chip clears both tag and color filters
-        val allChosen = selectedTag == null && selectedColor == null
+        val allChosen = selectedTag == null && selectedColor == null && !openTasksOnly
         container.addView(style.chip(context.getString(R.string.tag_all), allChosen, 12f) { onAll() })
+
+        if (hasOpenTasks) {
+            container.addView(style.chip(context.getString(R.string.filter_open_tasks), openTasksOnly, 12f) {
+                onOpenTasks(!openTasksOnly)
+            })
+        }
 
         // Compact color filter chips (shown only for colors currently used by notes)
         colors.forEach { colorIndex ->

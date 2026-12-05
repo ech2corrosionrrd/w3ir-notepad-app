@@ -32,6 +32,15 @@ enum class Repeat(val code: Int) {
 object Recurrence {
 
     /**
+     * Where a reminder goes when its notification is snoozed until [snoozeAt].
+     * A one-off reminder simply moves there. A repeating one keeps its rule and anchor, so the
+     * series never drifts: it fires once at [snoozeAt] and then continues from the anchor, unless
+     * its own next occurrence [currentAt] comes first (then the snooze is not needed).
+     */
+    fun snoozeTarget(snoozeAt: Long, repeat: Repeat, currentAt: Long?): Long =
+        if (repeat != Repeat.NONE && currentAt != null && currentAt <= snoozeAt) currentAt else snoozeAt
+
+    /**
      * The first occurrence strictly after [nowMillis], or null for [Repeat.NONE].
      */
     fun nextAfter(anchorMillis: Long, repeat: Repeat, nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {

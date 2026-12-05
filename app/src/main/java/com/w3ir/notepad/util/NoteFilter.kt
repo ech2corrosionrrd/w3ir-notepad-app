@@ -13,7 +13,11 @@ data class FilteredNotes(
     /** Distinct non-zero color labels (1..5) present across active notes, sorted. */
     val allColors: List<Int> = emptyList(),
     /** The selected color label (1..5), or null if none / no note uses it anymore. */
-    val effectiveColor: Int? = null
+    val effectiveColor: Int? = null,
+    /** Some readable note still has unticked checklist items: the "open tasks" chip is shown. */
+    val hasOpenTasks: Boolean = false,
+    /** The "open tasks" filter is on and still meaningful. */
+    val effectiveOpenTasks: Boolean = false
 )
 
 /** Pure list logic (search, tag/color filter, sorting), kept free of Android types for unit tests. */
@@ -27,13 +31,18 @@ object NoteFilter {
         selectedColor: Int? = null,
         precomputedTags: List<String>? = null,
         precomputedColors: List<Int>? = null,
-        locale: Locale = Locale.getDefault()
+        locale: Locale = Locale.getDefault(),
+        openTasksOnly: Boolean = false,
+        /** Ids of notes with unticked checklist items (private notes never count). */
+        precomputedOpenTaskIds: Set<Long>? = null
     ): FilteredNotes {
         val allTags = precomputedTags ?: notes.flatMap { it.tagList() }.distinct().sorted()
         val tag = selectedTag?.takeIf { it in allTags }
         val allColors = precomputedColors ?: notes.map { it.colorLabel }.filter { it in 1..5 }.distinct().sorted()
         val color = selectedColor?.takeIf { it in allColors }
         val q = query.trim()
+        val openIds = precomputedOpenTaskIds ?: openTaskIds(notes)
+        val openOnly = openTasksOnly && openIds.isNotEmpty()
 
         val filtered = notes.filter { note ->
             val matchesTag = tag == null || tag in note.tagList()
@@ -42,7 +51,8 @@ object NoteFilter {
             val matchesQuery = q.isEmpty() || (!note.isLocked && (
                 note.content.contains(q, ignoreCase = true) || note.tags.contains(q, ignoreCase = true)
                 ))
-            matchesTag && matchesColor && matchesQuery
+            val matchesOpen = !openOnly || note.id in openIds
+            matchesTag && matchesColor && matchesQuery && matchesOpen
         }
 
         val pinnedFirst = compareByDescending<NoteEntity> { it.isPinned }
@@ -69,6 +79,11 @@ object NoteFilter {
             }
             SortOrder.LENGTH_DESC -> pinnedFirst.thenByDescending { if (it.isLocked) -1 else it.content.length }
         }
-        return FilteredNotes(filtered.sortedWith(comparator), allTags, tag, allColors, color)
+        return FilteredNotes(filtered.sortedWith(comparator), allTags, tag, allColors, color, openIds.isNotEmpty(), openOnly)
     }
+
+    /** Readable notes with at least one unticked [ ] item. */
+    fun openTaskIds(notes: List<NoteEntity>): Set<Long> =
+        notes.filter { !it.isLocked && ChecklistUtils.getProgress(it.content).let { p -> p.done < p.total } }
+            .mapTo(HashSet()) { it.id }
 }

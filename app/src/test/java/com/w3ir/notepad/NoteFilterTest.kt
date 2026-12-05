@@ -99,4 +99,27 @@ class NoteFilterTest {
         assertNull(r2.effectiveColor)
         assertEquals(3, r2.notes.size)
     }
+
+    @Test
+    fun openTasksFilter_keepsOnlyNotesWithUntickedItems() {
+        val notes = listOf(
+            note(1, "Shop\n[ ] milk\n[x] bread"),
+            note(2, "Done\n[x] all"),
+            note(3, "Plain text"),
+            note(4, "enc1:[ ] hidden", locked = true)
+        )
+        val r = NoteFilter.apply(notes, "", null, SortOrder.UPDATED_DESC, openTasksOnly = true)
+        assertEquals(listOf(1L), r.notes.map { it.id })
+        assertEquals(true, r.hasOpenTasks)
+        assertEquals(true, r.effectiveOpenTasks)
+    }
+
+    @Test
+    fun openTasksFilter_switchesItselfOffWhenNothingIsOpen() {
+        val notes = listOf(note(1, "[x] done"), note(2, "text"))
+        val r = NoteFilter.apply(notes, "", null, SortOrder.UPDATED_DESC, openTasksOnly = true)
+        assertEquals(2, r.notes.size)
+        assertEquals(false, r.hasOpenTasks)
+        assertEquals(false, r.effectiveOpenTasks)
+    }
 }

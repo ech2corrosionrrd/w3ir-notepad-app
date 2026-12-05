@@ -123,4 +123,11 @@ class TextUtilsTest {
         assertEquals(url, TextUtils.mergeSharedSubject("  ", url))
         assertEquals("Subject only", TextUtils.mergeSharedSubject("Subject only", ""))
     }
+
+    @Test
+    fun appendSharedText_addsAfterBlankLine() {
+        assertEquals("Ideas\n- one\n\nnew link", TextUtils.appendSharedText("Ideas\n- one\n\n  ", "\nnew link\n"))
+        assertEquals("new", TextUtils.appendSharedText("   ", "new"))
+        assertEquals("keep", TextUtils.appendSharedText("keep", "\n"))
+    }
 }

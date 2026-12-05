@@ -103,9 +103,11 @@ class MainActivity : BaseActivity() {
             onAll = {
                 vm.selectedTag.value = null
                 vm.selectedColor.value = null
+                vm.openTasksOnly.value = false
             },
             onColor = { vm.selectedColor.value = it },
-            onTag = { vm.selectedTag.value = it }
+            onTag = { vm.selectedTag.value = it },
+            onOpenTasks = { vm.openTasksOnly.value = it }
         )
         setupRecyclerView()
         setupSearch()
@@ -253,9 +255,13 @@ class MainActivity : BaseActivity() {
     private fun render(state: MainViewModel.UiState) {
         if (vm.selectedTag.value != null && state.selectedTag == null) vm.selectedTag.value = null
         if (vm.selectedColor.value != null && state.selectedColor == null) vm.selectedColor.value = null
+        if (vm.openTasksOnly.value && !state.openTasksOnly) vm.openTasksOnly.value = false
         adapter.submit(state.notes, state.query)
         binding.tvNoteCount.text = state.notes.size.toString()
-        chips.render(state.tags, state.selectedTag, state.colors, state.selectedColor, appliedFont)
+        chips.render(
+            state.tags, state.selectedTag, state.colors, state.selectedColor,
+            state.hasOpenTasks, state.openTasksOnly, appliedFont
+        )
         if (vm.selectionMode) {
             val visibleCount = state.notes.count { it.note.id in vm.selectedNoteIds }
             binding.tvSelectionCount.text = getString(R.string.selection_count, visibleCount)
@@ -351,8 +357,50 @@ class MainActivity : BaseActivity() {
             if (existingId != null) {
                 toast(R.string.import_txt_duplicate)
                 launchEditor(existingId)
-            } else {
+                return@launch
+            }
+            // Private notes are not offered: their titles are encrypted and never listed
+            val targets = withContext(Dispatchers.IO) {
+                app.repository.getAllActiveNotesOnce()
+                    .filter { !it.isLocked }
+                    .sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt })
+                    .take(MAX_APPEND_TARGETS)
+            }
+            if (targets.isEmpty()) {
                 openNewNote(text)
+                return@launch
+            }
+            val empty = getString(R.string.empty_note_title)
+            val items = arrayOf(getString(R.string.share_target_new)) +
+                targets.map { getString(R.string.share_target_append, it.displayTitle(empty)) }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.share_target_title)
+                .setItems(items) { _, which ->
+                    if (which == 0) openNewNote(text) else appendToNote(targets[which - 1].id, text)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /** Adds shared text to the end of an existing (non-private) note and opens it. */
+    private fun appendToNote(noteId: Long, addition: String) {
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    app.repository.withWriteLock {
+                        val note = app.repository.getNoteById(noteId)
+                        if (note == null || note.isDeleted || note.isLocked) return@withWriteLock false
+                        app.repository.saveNote(noteId, TextUtils.appendSharedText(note.content, addition))
+                        true
+                    }
+                }.getOrDefault(false)
+            }
+            if (ok) {
+                toast(R.string.share_appended)
+                launchEditor(noteId)
+            } else {
+                toast(R.string.note_open_failed)
             }
         }
     }
@@ -740,6 +788,8 @@ class MainActivity : BaseActivity() {
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
     companion object {
+        /** Notes offered for "add to note" when text is shared into W3ir. */
+        private const val MAX_APPEND_TARGETS = 30
         /** Open a specific note (from a widget or reminder) after the lock gate. */
         const val EXTRA_OPEN_NOTE_ID = "extra_open_note_id"
         /** Start a new note (from the widget "+") after the lock gate. */

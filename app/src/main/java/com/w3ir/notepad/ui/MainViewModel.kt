@@ -43,9 +43,11 @@ class MainViewModel(
         val selectedTag: String?,
         val colors: List<Int>,
         val selectedColor: Int?,
-        val query: String
+        val query: String,
+        val hasOpenTasks: Boolean = false,
+        val openTasksOnly: Boolean = false
     ) {
-        val isFiltered: Boolean get() = query.isNotBlank() || selectedTag != null || selectedColor != null
+        val isFiltered: Boolean get() = query.isNotBlank() || selectedTag != null || selectedColor != null || openTasksOnly
     }
 
     private val app = application as W3irApp
@@ -55,6 +57,8 @@ class MainViewModel(
     val query = MutableStateFlow("")
     val selectedTag = MutableStateFlow<String?>(null)
     val selectedColor = MutableStateFlow<Int?>(null)
+    /** Only notes with unticked checklist items. */
+    val openTasksOnly = MutableStateFlow(false)
     private val sortSpec = MutableStateFlow(SortSpec(app.prefs.sortOrder, currentAppLocale()))
     val sortOrder: SortOrder get() = sortSpec.value.order
 
@@ -62,7 +66,8 @@ class MainViewModel(
         val notes: List<NoteEntity>,
         val rowById: Map<Long, NoteRow>,
         val allTags: List<String>,
-        val allColors: List<Int>
+        val allColors: List<Int>,
+        val openTaskIds: Set<Long>
     )
 
     /**
@@ -71,19 +76,24 @@ class MainViewModel(
      */
     private val activeSnapshot = app.repository.observeActiveNotes()
         .map { notes ->
+            val rows = notes.associateBy({ it.id }, NoteRow::of)
             ActiveSnapshot(
                 notes = notes,
-                rowById = notes.associateBy({ it.id }, NoteRow::of),
+                rowById = rows,
                 allTags = notes.flatMap { it.tagList() }.distinct().sorted(),
-                allColors = notes.map { it.colorLabel }.filter { it in 1..5 }.distinct().sorted()
+                allColors = notes.map { it.colorLabel }.filter { it in 1..5 }.distinct().sorted(),
+                // Rows already hold the checklist counts (private notes have none)
+                openTaskIds = rows.values.filter { it.checklistDone < it.checklistTotal }.mapTo(HashSet()) { it.note.id }
             )
         }
         .flowOn(Dispatchers.Default)
 
     /** Filtering/sorting runs on a background dispatcher, never on the UI thread. */
+    private val colorAndTasks = combine(selectedColor, openTasksOnly) { color, open -> color to open }
+
     val uiState: StateFlow<UiState?> = combine(
-        activeSnapshot, query, selectedTag, selectedColor, sortSpec
-    ) { snapshot, q, tag, color, spec ->
+        activeSnapshot, query, selectedTag, colorAndTasks, sortSpec
+    ) { snapshot, q, tag, (color, openOnly), spec ->
         val result = NoteFilter.apply(
             notes = snapshot.notes,
             query = q,
@@ -92,7 +102,9 @@ class MainViewModel(
             selectedColor = color,
             precomputedTags = snapshot.allTags,
             precomputedColors = snapshot.allColors,
-            locale = spec.locale
+            locale = spec.locale,
+            openTasksOnly = openOnly,
+            precomputedOpenTaskIds = snapshot.openTaskIds
         )
         UiState(
             notes = result.notes.map { snapshot.rowById[it.id] ?: NoteRow.of(it) },
@@ -100,7 +112,9 @@ class MainViewModel(
             selectedTag = result.effectiveTag,
             colors = result.allColors,
             selectedColor = result.effectiveColor,
-            query = q.trim()
+            query = q.trim(),
+            hasOpenTasks = result.hasOpenTasks,
+            openTasksOnly = result.effectiveOpenTasks
         )
     }
         .flowOn(Dispatchers.Default)

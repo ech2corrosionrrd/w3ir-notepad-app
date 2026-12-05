@@ -16,12 +16,19 @@ import com.w3ir.notepad.data.NoteEntity
 import com.w3ir.notepad.forAppLocale
 import com.w3ir.notepad.ui.MainActivity
 import kotlinx.coroutines.sync.Mutex
+import java.time.ZonedDateTime
 import kotlinx.coroutines.sync.withLock
 
 object ReminderScheduler {
 
     const val CHANNEL_ID = "w3ir_reminders"
     const val EXTRA_NOTE_ID = "reminder_note_id"
+    const val ACTION_SNOOZE = "com.w3ir.notepad.action.SNOOZE_REMINDER"
+    const val EXTRA_SNOOZE_MS = "reminder_snooze_ms"
+
+    /** Notification buttons: 15 minutes, 1 hour, tomorrow (same time). */
+    private const val DAY_MS = 24 * 60 * 60_000L
+    private val SNOOZE_DELAYS_MS = longArrayOf(15 * 60_000L, 60 * 60_000L, DAY_MS)
 
     /** Serializes onAlarm() and startup rescheduleAll() so an alarm can never fire or advance twice. */
     private val alarmMutex = Mutex()
@@ -108,6 +115,35 @@ object ReminderScheduler {
         }
     }
 
+    /**
+     * "Snooze" on a reminder notification: fire again after [delayMs]. A repeating series keeps
+     * its rule and anchor (see [Recurrence.snoozeTarget]), so the calendar never drifts.
+     */
+    suspend fun snooze(context: Context, noteId: Long, delayMs: Long) = alarmMutex.withLock {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(noteId.toInt())
+        val app = context.applicationContext as W3irApp
+        val note = app.repository.getNoteById(noteId) ?: return@withLock
+        if (note.isDeleted) return@withLock
+        val now = System.currentTimeMillis()
+        // "Tomorrow" keeps the local clock time across a daylight-saving change
+        val snoozeAt = if (delayMs >= DAY_MS) {
+            ZonedDateTime.now().plusDays(delayMs / DAY_MS).toInstant().toEpochMilli()
+        } else now + delayMs
+        val repeat = Repeat.fromCode(note.reminderRepeat)
+        val anchor = note.reminderAnchor ?: note.reminderAt
+        // A newer one-off reminder set after this notification appeared must not be overwritten
+        if (repeat == Repeat.NONE && note.reminderAt != null && note.reminderAt > now) return@withLock
+        if (repeat != Repeat.NONE && anchor != null) {
+            val target = Recurrence.snoozeTarget(snoozeAt, repeat, note.reminderAt)
+            app.repository.advanceReminder(note.id, target, repeat, anchor)
+            schedule(context, note.id, target)
+        } else {
+            app.repository.setReminder(note.id, snoozeAt, Repeat.NONE)
+            schedule(context, note.id, snoozeAt)
+        }
+    }
+
     private suspend fun advanceOrClear(app: W3irApp, note: NoteEntity, now: Long) {
         val repeat = Repeat.fromCode(note.reminderRepeat)
         val anchor = note.reminderAnchor ?: note.reminderAt ?: return
@@ -162,7 +198,23 @@ object ReminderScheduler {
         if (repeat != Repeat.NONE) {
             builder.setSubText(res.resources.getStringArray(R.array.reminder_repeat_labels)[repeat.code])
         }
+        val snoozeLabels = intArrayOf(R.string.reminder_snooze_15m, R.string.reminder_snooze_1h, R.string.reminder_snooze_tomorrow)
+        SNOOZE_DELAYS_MS.forEachIndexed { i, delay ->
+            builder.addAction(R.drawable.ic_alarm, res.getString(snoozeLabels[i]), buildSnoozeIntent(context, note.id, i, delay))
+        }
         manager.notify(note.id.toInt(), builder.build())
+    }
+
+    private fun buildSnoozeIntent(context: Context, noteId: Long, index: Int, delayMs: Long): PendingIntent {
+        val intent = Intent(context, ReminderReceiver::class.java)
+            .setAction(ACTION_SNOOZE)
+            .putExtra(EXTRA_NOTE_ID, noteId)
+            .putExtra(EXTRA_SNOOZE_MS, delayMs)
+        // Distinct request codes per button; the action keeps them apart from the alarm itself
+        return PendingIntent.getBroadcast(
+            context, noteId.toInt() * 4 + index + 1, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun buildPendingIntent(context: Context, noteId: Long): PendingIntent {

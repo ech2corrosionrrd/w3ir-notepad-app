@@ -139,6 +139,17 @@ class EditorActivity : BaseActivity() {
         outState.putBoolean(STATE_PENDING_VOICE, pendingStartVoice)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!vm.isLoaded) return
+        lifecycleScope.launch {
+            runCatching { vm.reloadIfChangedElsewhere() }.getOrNull()?.let { fresh ->
+                applyHistoryText(fresh)
+                updateHeaderTitle()
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         // Persist immediately when the user switches apps or receives a call (non-blocking)
