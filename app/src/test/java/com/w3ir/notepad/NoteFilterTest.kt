@@ -122,4 +122,35 @@ class NoteFilterTest {
         assertEquals(false, r.hasOpenTasks)
         assertEquals(false, r.effectiveOpenTasks)
     }
+
+    private val kyiv = java.time.ZoneId.of("Europe/Kyiv")
+    private fun at(s: String) = java.time.LocalDateTime.parse(s).atZone(kyiv).toInstant().toEpochMilli()
+
+    @Test
+    fun dateQuery_parsesDayFirstAndIso() {
+        assertEquals(com.w3ir.notepad.util.DateQuery(3, 12, null), com.w3ir.notepad.util.DateQuery.parse("3.12"))
+        assertEquals(com.w3ir.notepad.util.DateQuery(3, 12, 2026), com.w3ir.notepad.util.DateQuery.parse("03.12.26"))
+        assertEquals(com.w3ir.notepad.util.DateQuery(3, 12, 2026), com.w3ir.notepad.util.DateQuery.parse(" 3.12.2026 "))
+        assertEquals(com.w3ir.notepad.util.DateQuery(3, 12, 2026), com.w3ir.notepad.util.DateQuery.parse("2026-12-03"))
+        assertEquals(com.w3ir.notepad.util.DateQuery(29, 2, null), com.w3ir.notepad.util.DateQuery.parse("29.02"))
+        assertNull(com.w3ir.notepad.util.DateQuery.parse("31.02"))
+        assertNull(com.w3ir.notepad.util.DateQuery.parse("12.13"))
+        assertNull(com.w3ir.notepad.util.DateQuery.parse("1.5 kg"))
+        assertNull(com.w3ir.notepad.util.DateQuery.parse("3.14159"))
+    }
+
+    @Test
+    fun dateSearch_matchesCreatedOrUpdatedDayAndText() {
+        val notes = listOf(
+            NoteEntity(id = 1, content = "Written on the day", createdAt = at("2026-12-03T10:00"), updatedAt = at("2026-12-03T10:00")),
+            NoteEntity(id = 2, content = "Old, edited later", createdAt = at("2026-11-01T09:00"), updatedAt = at("2026-12-03T23:30")),
+            NoteEntity(id = 3, content = "Meeting 3.12 at noon", createdAt = at("2026-11-20T09:00"), updatedAt = at("2026-11-20T09:00")),
+            NoteEntity(id = 4, content = "enc1:payload", isLocked = true, createdAt = at("2026-12-03T08:00"), updatedAt = at("2026-12-03T08:00")),
+            NoteEntity(id = 5, content = "Other day", createdAt = at("2026-12-04T00:30"), updatedAt = at("2026-12-04T00:30"))
+        )
+        val r = NoteFilter.apply(notes, "3.12", null, SortOrder.CREATED_DESC, zone = kyiv)
+        assertEquals(setOf(1L, 2L, 3L, 4L), r.notes.map { it.id }.toSet())
+        val withYear = NoteFilter.apply(notes, "3.12.2025", null, SortOrder.CREATED_DESC, zone = kyiv)
+        assertEquals(emptyList<Long>(), withYear.notes.map { it.id })
+    }
 }

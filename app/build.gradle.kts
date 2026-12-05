@@ -26,8 +26,8 @@ android {
         applicationId = "com.w3ir.notepad"
         minSdk = 26
         targetSdk = 36
-        versionCode = 25
-        versionName = "2.4.6"
+        versionCode = 26
+        versionName = "2.4.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

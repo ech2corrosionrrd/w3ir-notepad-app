@@ -1,0 +1,2 @@
+• Wyszukiwanie po dacie: wpisz 3.12 lub 3.12.2026, aby znaleźć notatki utworzone lub zmienione tego dnia
+• Porządki w kodzie ekranu głównego bez widocznych zmian

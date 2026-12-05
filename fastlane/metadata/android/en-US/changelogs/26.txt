@@ -1,0 +1,2 @@
+• Search by date: type 3.12 or 3.12.2026 to find notes created or changed that day
+• Internal cleanup of the main screen, no visible changes

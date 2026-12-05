@@ -2,7 +2,44 @@ package com.w3ir.notepad.util
 
 import com.w3ir.notepad.data.NoteEntity
 import java.text.Collator
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
+
+/**
+ * A search query that is a date, in the app's own day-first format: `3.12`, `03.12.26`,
+ * `3.12.2026` (also ISO `2026-12-03`). Without a year it matches that day in any year.
+ */
+data class DateQuery(val day: Int, val month: Int, val year: Int?) {
+
+    fun matches(date: LocalDate): Boolean =
+        date.dayOfMonth == day && date.monthValue == month && (year == null || date.year == year)
+
+    companion object {
+        private val DAY_FIRST = Regex("""^(\d{1,2})\.(\d{1,2})(?:\.(\d{2}|\d{4}))?\.?$""")
+        private val ISO = Regex("""^(\d{4})-(\d{1,2})-(\d{1,2})$""")
+
+        fun parse(query: String): DateQuery? {
+            val q = query.trim()
+            val (d, m, y) = DAY_FIRST.matchEntire(q)?.destructured?.let { (d, m, y) -> Triple(d, m, y) }
+                ?: ISO.matchEntire(q)?.destructured?.let { (y, m, d) -> Triple(d, m, y) }
+                ?: return null
+            val day = d.toInt()
+            val month = m.toInt()
+            val year = when (y.length) {
+                0 -> null
+                2 -> 2000 + y.toInt()
+                else -> y.toInt()
+            }
+            if (month !in 1..12 || day !in 1..31) return null
+            // 31.02 and similar never match a real date: not a date query
+            val probeYear = year ?: 2024 // a leap year, so 29.02 without a year is valid
+            if (day > LocalDate.of(probeYear, month, 1).lengthOfMonth()) return null
+            return DateQuery(day, month, year)
+        }
+    }
+}
 
 /** Result of filtering the note list for display. */
 data class FilteredNotes(
@@ -34,7 +71,8 @@ object NoteFilter {
         locale: Locale = Locale.getDefault(),
         openTasksOnly: Boolean = false,
         /** Ids of notes with unticked checklist items (private notes never count). */
-        precomputedOpenTaskIds: Set<Long>? = null
+        precomputedOpenTaskIds: Set<Long>? = null,
+        zone: ZoneId = ZoneId.systemDefault()
     ): FilteredNotes {
         val allTags = precomputedTags ?: notes.flatMap { it.tagList() }.distinct().sorted()
         val tag = selectedTag?.takeIf { it in allTags }
@@ -43,12 +81,16 @@ object NoteFilter {
         val q = query.trim()
         val openIds = precomputedOpenTaskIds ?: openTaskIds(notes)
         val openOnly = openTasksOnly && openIds.isNotEmpty()
+        val dateQuery = DateQuery.parse(q)
+        fun onDay(millis: Long) = dateQuery != null && millis > 0L &&
+            dateQuery.matches(Instant.ofEpochMilli(millis).atZone(zone).toLocalDate())
 
         val filtered = notes.filter { note ->
             val matchesTag = tag == null || tag in note.tagList()
             val matchesColor = color == null || note.colorLabel == color
-            // Locked notes are stored encrypted: never searchable by content
-            val matchesQuery = q.isEmpty() || (!note.isLocked && (
+            // Locked notes are stored encrypted: never searchable by content. Their dates are
+            // shown in the list anyway, so a date query may find them.
+            val matchesQuery = q.isEmpty() || onDay(note.createdAt) || onDay(note.updatedAt) || (!note.isLocked && (
                 note.content.contains(q, ignoreCase = true) || note.tags.contains(q, ignoreCase = true)
                 ))
             val matchesOpen = !openOnly || note.id in openIds

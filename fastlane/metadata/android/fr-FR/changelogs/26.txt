@@ -1,0 +1,2 @@
+• Recherche par date : saisissez 3.12 ou 3.12.2026 pour trouver les notes créées ou modifiées ce jour-là
+• Nettoyage interne de l’écran principal, sans changement visible

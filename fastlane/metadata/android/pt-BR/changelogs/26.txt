@@ -1,0 +1,2 @@
+• Busca por data: digite 3.12 ou 3.12.2026 para achar as notas criadas ou alteradas nesse dia
+• Organização interna da tela principal, sem mudanças visíveis

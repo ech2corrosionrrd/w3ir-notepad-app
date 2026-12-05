@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -24,7 +23,6 @@ import com.w3ir.notepad.databinding.ActivityMainBinding
 import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.util.AppFont
 import com.w3ir.notepad.util.AuthHelper
-import com.w3ir.notepad.util.TextUtils
 import com.w3ir.notepad.util.AutoBackupManager
 import com.w3ir.notepad.util.ClipboardHelper
 import com.w3ir.notepad.util.BackupManager
@@ -48,6 +46,8 @@ class MainActivity : BaseActivity() {
     private var appliedFontSize: Float = 16f
 
     private lateinit var chips: FilterChipsRenderer
+    private lateinit var selection: SelectionController
+    private lateinit var incoming: IncomingContentHandler
     private var undoBannerJob: Job? = null
 
     /** Intent waiting for the lock gate (shared text, opened file, widget/notification target). */
@@ -57,7 +57,7 @@ class MainActivity : BaseActivity() {
     private val importTxtLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             uri ?: return@registerForActivityResult
-            importTxtFromUri(uri)
+            incoming.importTxt(uri)
         }
 
     private val exportTxtLauncher =
@@ -109,11 +109,18 @@ class MainActivity : BaseActivity() {
             onTag = { vm.selectedTag.value = it },
             onOpenTasks = { vm.openTasksOnly.value = it }
         )
+        incoming = IncomingContentHandler(
+            activity = this,
+            app = app,
+            openNewNote = { openNewNote(it) },
+            launchEditor = ::launchEditor
+        )
         setupRecyclerView()
+        selection = SelectionController(this, app, binding, vm, adapter, onTrashed = ::showUndoBanner)
+        selection.setup()
         setupSearch()
         setupButtons()
         applyVisualPreferences()
-        updateSelectionUi()
         if (vm.lastTrashed.isNotEmpty()) showUndoBanner()
         observeState()
 
@@ -122,7 +129,7 @@ class MainActivity : BaseActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (vm.selectionMode) exitSelectionMode() else finish()
+                if (selection.isActive) selection.exit() else finish()
             }
         })
     }
@@ -174,10 +181,10 @@ class MainActivity : BaseActivity() {
     private fun setupRecyclerView() {
         adapter = NoteAdapter(
             onNoteClick = { note ->
-                if (vm.selectionMode) toggleNoteSelection(note.id) else openNote(note)
+                if (selection.isActive) selection.toggle(note.id) else openNote(note)
             },
             onNoteLongClick = { note ->
-                if (vm.selectionMode) toggleNoteSelection(note.id) else showNoteContextMenu(note)
+                if (selection.isActive) selection.toggle(note.id) else showNoteContextMenu(note)
             }
         )
         binding.rvNotes.layoutManager = LinearLayoutManager(this)
@@ -185,7 +192,7 @@ class MainActivity : BaseActivity() {
 
         val swipeCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
             override fun getSwipeDirs(rv: RecyclerView, vh: RecyclerView.ViewHolder): Int =
-                if (vm.selectionMode) 0 else super.getSwipeDirs(rv, vh)
+                if (selection.isActive) 0 else super.getSwipeDirs(rv, vh)
 
             override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) = false
 
@@ -262,10 +269,7 @@ class MainActivity : BaseActivity() {
             state.tags, state.selectedTag, state.colors, state.selectedColor,
             state.hasOpenTasks, state.openTasksOnly, appliedFont
         )
-        if (vm.selectionMode) {
-            val visibleCount = state.notes.count { it.note.id in vm.selectedNoteIds }
-            binding.tvSelectionCount.text = getString(R.string.selection_count, visibleCount)
-        }
+        selection.onListRendered(state.notes)
 
         if (state.notes.isEmpty()) {
             binding.tvEmptyState.visibility = View.VISIBLE
@@ -318,15 +322,7 @@ class MainActivity : BaseActivity() {
         // Classic retro soft-keys
         binding.btnSoftLeft.setOnClickListener { showMainOptionsDialog() }
         binding.btnSoftCenter.setOnClickListener { openNewNote() }
-        binding.btnSoftRight.setOnClickListener { if (vm.selectionMode) exitSelectionMode() else finish() }
-
-        // Multi-select batch bar
-        binding.btnSelectAll.setOnClickListener { toggleSelectAll() }
-        binding.btnBatchPin.setOnClickListener { batchTogglePin() }
-        binding.btnBatchColor.setOnClickListener { showBatchColorDialog() }
-        binding.btnBatchShare.setOnClickListener { batchShareSelected() }
-        binding.btnBatchDelete.setOnClickListener { batchTrashSelected() }
-        binding.btnCancelSelection.setOnClickListener { exitSelectionMode() }
+        binding.btnSoftRight.setOnClickListener { if (selection.isActive) selection.exit() else finish() }
     }
 
     private fun applyVisualPreferences() {
@@ -345,65 +341,6 @@ class MainActivity : BaseActivity() {
     }
 
     // ---- Navigation ---------------------------------------------------------------------
-
-    /**
-     * Shared or pasted text: if exactly this text is already a note, open that note instead of
-     * creating a duplicate (sharing twice, or a double tap in the share sheet), like .txt import.
-     */
-    private fun openOrCreateFromText(rawText: String) {
-        val text = rawText.replace("\r\n", "\n").replace('\r', '\n')
-        lifecycleScope.launch {
-            val existingId = withContext(Dispatchers.IO) { app.repository.findActiveNoteIdByContent(text) }
-            if (existingId != null) {
-                toast(R.string.import_txt_duplicate)
-                launchEditor(existingId)
-                return@launch
-            }
-            // Private notes are not offered: their titles are encrypted and never listed
-            val targets = withContext(Dispatchers.IO) {
-                app.repository.getAllActiveNotesOnce()
-                    .filter { !it.isLocked }
-                    .sortedWith(compareByDescending<NoteEntity> { it.isPinned }.thenByDescending { it.updatedAt })
-                    .take(MAX_APPEND_TARGETS)
-            }
-            if (targets.isEmpty()) {
-                openNewNote(text)
-                return@launch
-            }
-            val empty = getString(R.string.empty_note_title)
-            val items = arrayOf(getString(R.string.share_target_new)) +
-                targets.map { getString(R.string.share_target_append, it.displayTitle(empty)) }
-            AlertDialog.Builder(this@MainActivity)
-                .setTitle(R.string.share_target_title)
-                .setItems(items) { _, which ->
-                    if (which == 0) openNewNote(text) else appendToNote(targets[which - 1].id, text)
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-    }
-
-    /** Adds shared text to the end of an existing (non-private) note and opens it. */
-    private fun appendToNote(noteId: Long, addition: String) {
-        lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    app.repository.withWriteLock {
-                        val note = app.repository.getNoteById(noteId)
-                        if (note == null || note.isDeleted || note.isLocked) return@withWriteLock false
-                        app.repository.saveNote(noteId, TextUtils.appendSharedText(note.content, addition))
-                        true
-                    }
-                }.getOrDefault(false)
-            }
-            if (ok) {
-                toast(R.string.share_appended)
-                launchEditor(noteId)
-            } else {
-                toast(R.string.note_open_failed)
-            }
-        }
-    }
 
     private fun openNewNote(initialText: String? = null, startVoice: Boolean = false) {
         startActivity(Intent(this, EditorActivity::class.java).apply {
@@ -483,7 +420,7 @@ class MainActivity : BaseActivity() {
                     0 -> openNewNote()
                     1 -> {
                         val clip = ClipboardHelper.readText(this)
-                        if (clip == null) toast(R.string.clipboard_empty) else openOrCreateFromText(clip)
+                        if (clip == null) toast(R.string.clipboard_empty) else incoming.openOrCreateFromText(clip)
                     }
                     2 -> {
                         app.appLock.allowExternalPickerRoundTrip(this)
@@ -532,141 +469,11 @@ class MainActivity : BaseActivity() {
                         app.appLock.allowExternalPickerRoundTrip(this)
                         exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
                     }
-                    6 -> enterSelectionMode(note.id)
+                    6 -> selection.enter(note.id)
                     7 -> withNoteAccess(note) { trashNoteWithUndo(note) }
                 }
             }
             .show()
-    }
-
-    // ---- Multi-select batch actions --------------------------------------------------------
-
-    private fun enterSelectionMode(initialId: Long) {
-        vm.selectionMode = true
-        vm.selectedNoteIds.clear()
-        vm.selectedNoteIds.add(initialId)
-        updateSelectionUi()
-    }
-
-    private fun exitSelectionMode() {
-        vm.selectionMode = false
-        vm.selectedNoteIds.clear()
-        updateSelectionUi()
-    }
-
-    private fun toggleNoteSelection(noteId: Long) {
-        if (!vm.selectedNoteIds.add(noteId)) vm.selectedNoteIds.remove(noteId)
-        if (vm.selectedNoteIds.isEmpty()) exitSelectionMode() else updateSelectionUi()
-    }
-
-    private fun toggleSelectAll() {
-        val visibleIds = adapter.currentList.map { it.note.id }
-        if (visibleIds.isEmpty()) return
-        if (vm.selectedNoteIds.size == visibleIds.size && visibleIds.all { it in vm.selectedNoteIds }) {
-            exitSelectionMode()
-        } else {
-            vm.selectedNoteIds.clear()
-            vm.selectedNoteIds.addAll(visibleIds)
-            updateSelectionUi()
-        }
-    }
-
-    private fun updateSelectionUi() {
-        binding.selectionBar.visibility = if (vm.selectionMode) View.VISIBLE else View.GONE
-        val visibleCount = selectedNotes().size
-        binding.tvSelectionCount.text = getString(R.string.selection_count, visibleCount)
-        adapter.setSelection(vm.selectionMode, vm.selectedNoteIds)
-        // In selection mode the right soft key only ends the selection; do not label it "Exit"
-        binding.btnSoftRight.setText(if (vm.selectionMode) android.R.string.cancel else R.string.soft_exit)
-    }
-
-    private fun selectedNotes(): List<NoteEntity> =
-        adapter.currentList.map { it.note }.filter { it.id in vm.selectedNoteIds }
-
-    private fun batchTogglePin() {
-        val chosen = selectedNotes()
-        if (chosen.isEmpty()) return
-        val targetPinned = chosen.any { !it.isPinned }
-        val ids = chosen.map { it.id }
-        app.applicationScope.launch { app.repository.setPinnedMany(ids, targetPinned) }
-        toast(if (targetPinned) R.string.pinned_toast else R.string.unpinned_toast)
-        exitSelectionMode()
-    }
-
-    private fun showBatchColorDialog() {
-        val chosen = selectedNotes()
-        if (chosen.isEmpty()) return
-        val ids = chosen.map { it.id }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.action_color)
-            .setItems(resources.getStringArray(R.array.color_labels)) { d, index ->
-                app.applicationScope.launch { app.repository.setColorLabelMany(ids, index) }
-                exitSelectionMode()
-                d.dismiss()
-            }
-            .show()
-    }
-
-    /** The chosen notes in list order as one text; private ones are decrypted after authentication. */
-    private fun batchShareSelected() {
-        val chosen = selectedNotes()
-        if (chosen.isEmpty()) return
-        val anyPrivate = chosen.any { it.isLocked }
-        val perform = {
-            lifecycleScope.launch {
-                val texts = withContext(Dispatchers.IO) {
-                    runCatching {
-                        chosen.map { note ->
-                            if (note.isLocked) app.repository.getNoteDecrypted(note.id)?.content.orEmpty() else note.content
-                        }
-                    }.getOrNull()
-                }
-                val joined = texts?.let { TextUtils.joinNotesForShare(it) }
-                when {
-                    joined == null -> toast(R.string.note_open_failed)
-                    joined.isEmpty() -> toast(R.string.share_nothing)
-                    // The selection stays if the warning is cancelled or the text is too long
-                    else -> NoteDialogs.shareText(this@MainActivity, joined, includesPrivate = anyPrivate) {
-                        exitSelectionMode()
-                    }
-                }
-            }
-            Unit
-        }
-        if (anyPrivate) {
-            AuthHelper.authenticate(this, app.prefs, onSuccess = {
-                app.appLock.markUnlocked()
-                perform()
-            })
-        } else {
-            perform()
-        }
-    }
-
-    private fun batchTrashSelected() {
-        val chosen = selectedNotes()
-        if (chosen.isEmpty()) return
-        val perform = {
-            val appCtx = applicationContext
-            val ids = chosen.map { it.id }
-            chosen.forEach { ReminderScheduler.cancel(appCtx, it.id) }
-            vm.lastTrashed = chosen
-            vm.lastTrashJob = app.applicationScope.launch {
-                app.repository.moveToTrashMany(ids)
-                NoteWidgetProvider.refreshAllWidgets(appCtx)
-            }
-            showUndoBanner()
-            toast(getString(R.string.batch_deleted_toast, chosen.size))
-            exitSelectionMode()
-        }
-        if (chosen.any { it.isLocked }) {
-            AuthHelper.authenticate(this, app.prefs, onSuccess = {
-                app.appLock.markUnlocked()
-                perform()
-            })
-        } else {
-            perform()
-        }
     }
 
     private fun toggleLock(note: NoteEntity) {
@@ -743,44 +550,7 @@ class MainActivity : BaseActivity() {
             intent.getBooleanExtra(EXTRA_VOICE_NOTE, false) -> openNewNote(startVoice = true)
             intent.getBooleanExtra(EXTRA_NEW_NOTE, false) -> openNewNote()
             intent.hasExtra(EXTRA_OPEN_NOTE_ID) -> openNoteById(intent.getLongExtra(EXTRA_OPEN_NOTE_ID, 0L))
-            intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/plain", ignoreCase = true) == true -> {
-                val sharedText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
-                if (!sharedText.isNullOrBlank()) {
-                    val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
-                    openOrCreateFromText(TextUtils.mergeSharedSubject(subject, sharedText))
-                } else {
-                    val streamUri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-                    if (streamUri != null) importTxtFromUri(streamUri, openAfterImport = true)
-                }
-            }
-            intent.action == Intent.ACTION_VIEW -> intent.data?.let { importTxtFromUri(it, openAfterImport = true) }
-            // Text selected in any app (an SMS, a web page…) -> "To W3ir note" in the selection menu
-            intent.action == Intent.ACTION_PROCESS_TEXT -> {
-                val selected = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
-                if (!selected.isNullOrBlank()) openOrCreateFromText(selected)
-            }
-        }
-    }
-
-    private fun importTxtFromUri(uri: Uri, openAfterImport: Boolean = false) {
-        lifecycleScope.launch {
-            val res = withContext(Dispatchers.IO) { BackupManager.importSingleTxt(this@MainActivity, uri) }
-            res.onSuccess { text ->
-                val existingId = withContext(Dispatchers.IO) { app.repository.findActiveNoteIdByContent(text) }
-                if (existingId != null) {
-                    toast(R.string.import_txt_duplicate)
-                    if (openAfterImport) launchEditor(existingId)
-                    return@onSuccess
-                }
-                val newId = withContext(Dispatchers.IO) { app.repository.saveNote(0L, text) }
-                toast(R.string.import_txt_done)
-                if (openAfterImport) launchEditor(newId)
-            }.onFailure { e ->
-                toast(
-                    if (e is BackupManager.TooLargeException) getString(R.string.import_too_large, e.limitMb)
-                    else getString(R.string.import_txt_failed)
-                )
-            }
+            else -> incoming.handle(intent)
         }
     }
 
@@ -788,8 +558,6 @@ class MainActivity : BaseActivity() {
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
     companion object {
-        /** Notes offered for "add to note" when text is shared into W3ir. */
-        private const val MAX_APPEND_TARGETS = 30
         /** Open a specific note (from a widget or reminder) after the lock gate. */
         const val EXTRA_OPEN_NOTE_ID = "extra_open_note_id"
         /** Start a new note (from the widget "+") after the lock gate. */
