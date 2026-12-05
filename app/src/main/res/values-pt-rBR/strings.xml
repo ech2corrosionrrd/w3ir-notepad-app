@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every locale must have exactly the same keys and format arguments (LocalizationResourcesTest). -->
+<resources>
+    <string name="app_name">Bloco de notas W3ir</string>
+    <string name="soft_options">Opções</string>
+    <string name="soft_new">Nova</string>
+    <string name="soft_edit">Editar</string>
+    <string name="soft_view">Visualizar</string>
+    <string name="soft_back">Voltar</string>
+    <string name="soft_exit">Sair</string>
+    <string name="soft_restore">Restaurar</string>
+    <string name="soft_empty_trash">Esvaziar</string>
+    <string name="search_hint">Pesquisar notas ou #tags…</string>
+    <string name="empty_notes">Nenhuma nota ainda.\nToque em “Nova” para criar a primeira.</string>
+    <string name="empty_search">Nada encontrado.</string>
+    <string name="empty_note_title">(Nota vazia)</string>
+    <string name="locked_note_preview">🔒 Nota privada</string>
+    <string name="tag_all">Todas</string>
+    <string name="action_new_note">Nova nota</string>
+    <string name="action_voice_note">Ditar nota</string>
+    <string name="action_import_txt">Importar .txt</string>
+    <string name="action_export_txt">Exportar para .txt</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="action_copy_text">Copiar texto</string>
+    <string name="action_paste_new">Nova nota da área de transferência</string>
+    <string name="clipboard_copied">Copiado</string>
+    <string name="clipboard_empty">A área de transferência está vazia</string>
+    <string name="action_open_link">Abrir</string>
+    <string name="action_copy_link">Copiar</string>
+    <string name="open_link_failed">Nenhum app pode abrir este link</string>
+    <string name="action_delete">Mover para a lixeira</string>
+    <string name="action_pin">Fixar</string>
+    <string name="action_unpin">Desafixar</string>
+    <string name="action_lock">Bloquear</string>
+    <string name="action_unlock">Remover bloqueio</string>
+    <string name="action_color">Etiqueta de cor</string>
+    <string name="action_stats">Estatísticas de caracteres</string>
+    <string name="action_trash">Lixeira</string>
+    <string name="action_settings">Configurações</string>
+    <string name="action_backup_zip">Backup de todas em ZIP (.txt)</string>
+    <string name="action_backup_json">Backup de todas em JSON</string>
+    <string name="action_restore_backup">Importar de JSON / ZIP</string>
+    <string name="editor_hint">Comece a digitar…\nAdicione #tags para filtrar rapidamente.</string>
+    <string name="saved_status">Salvo</string>
+    <string name="saving_status">Salvando…</string>
+    <string name="undo">Desfazer</string>
+    <string name="redo">Refazer</string>
+    <string name="trash_title">Lixeira</string>
+    <string name="trash_info">As notas excluídas ficam guardadas por 30 dias e depois são apagadas automaticamente.</string>
+    <string name="trash_empty_state">A lixeira está vazia.</string>
+    <string name="trash_delete_forever">Excluir para sempre</string>
+    <string name="trash_confirm_empty">Esvaziar toda a lixeira para sempre?</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Igual ao sistema (Clássico / AMOLED)</string>
+    <string name="theme_classic">Clássico claro</string>
+    <string name="theme_lcd">LCD monocromático (retrô)</string>
+    <string name="theme_amoled">Escuro moderno (preto AMOLED)</string>
+    <string name="settings_font">Fonte</string>
+    <string name="font_pixel">Pixel retrô</string>
+    <string name="font_monospace">Monoespaçada</string>
+    <string name="font_system">Sistema moderna</string>
+    <string name="settings_font_size">Tamanho da fonte</string>
+    <string name="settings_softkeys">Mostrar a barra inferior de teclas</string>
+    <string name="settings_security">Segurança</string>
+    <string name="settings_app_lock">Bloquear o app ao abrir</string>
+    <string name="settings_set_pin">Definir / alterar PIN</string>
+    <string name="settings_backup">Backup (sem nuvem)</string>
+    <string name="settings_language">Idioma</string>
+    <string name="language_system">Padrão do sistema</string>
+    <string name="auth_title">Confirme sua identidade</string>
+    <string name="auth_subtitle">Use a biometria ou seu PIN</string>
+    <string name="auth_pin_title">Digite o PIN</string>
+    <string name="auth_pin_wrong">PIN incorreto</string>
+    <string name="auth_pin_saved">PIN salvo</string>
+    <string name="auth_pin_too_short">O PIN deve ter pelo menos 4 dígitos</string>
+    <string name="widget_name">Nota W3ir</string>
+    <string name="widget_config_title">Escolha uma nota para o widget</string>
+    <string name="widget_empty">Toque para abrir o Bloco de notas W3ir</string>
+    <string name="reminder_channel_name">Lembretes de notas</string>
+    <string name="reminder_channel_desc">Lembretes locais para as notas do Bloco de notas W3ir</string>
+    <string name="reminder_notification_title">Lembrete · Bloco de notas W3ir</string>
+    <string name="action_reminder">Lembrete</string>
+    <string name="reminder_set">Lembrete definido</string>
+    <string name="reminder_cleared">Lembrete cancelado</string>
+    <string name="reminder_past_error">Escolha um horário no futuro</string>
+    <string name="action_find_replace">Localizar e substituir</string>
+    <string name="action_sort">Ordenar</string>
+    <string name="sort_updated">Por data de modificação</string>
+    <string name="sort_created">Por data de criação</string>
+    <string name="sort_title">Alfabética (A–Z)</string>
+    <string name="sort_length">Por tamanho do texto</string>
+    <string name="voice_not_available">A entrada por voz não está disponível neste dispositivo</string>
+    <string name="voice_prompt">Dite seu texto…</string>
+    <string name="find_hint">Localizar…</string>
+    <string name="replace_hint">Substituir por…</string>
+    <string name="undo_delete_banner">Movida para a lixeira</string>
+    <string name="undo_action">DESFAZER</string>
+    <string name="mode_view_badge">VISUALIZAR</string>
+    <string name="mode_edit_badge">EDIÇÃO</string>
+    <string name="counter_format">%1$s · %2$s</string>
+    <string name="find_count">%1$d/%2$d</string>
+    <string name="replaced_count">Substituições: %d</string>
+    <string name="draft_discarded">Rascunho descartado</string>
+    <string name="note_open_failed">Não foi possível descriptografar a nota</string>
+    <string name="note_locked_toast">Nota bloqueada e criptografada</string>
+    <string name="note_unlocked_toast">Bloqueio removido</string>
+    <string name="lock_requires_auth">Primeiro defina um PIN nas configurações ou um bloqueio de tela</string>
+    <string name="notif_permission_denied">Permissão de notificação não concedida</string>
+    <string name="notif_permission_settings_message">Sem notificações, os lembretes não podem aparecer. Permita as notificações do W3ir nas configurações do sistema.</string>
+    <string name="reminder_banner">⏰ %s</string>
+    <string name="reminder_needs_text">Digite algum texto primeiro</string>
+    <string name="stats_chars">Caracteres (com espaços): %d</string>
+    <string name="stats_chars_no_spaces">Caracteres (sem espaços): %d</string>
+    <string name="stats_words">Palavras: %d</string>
+    <string name="stats_lines">Linhas: %d</string>
+    <string name="stats_tags">Tags: %s</string>
+    <string name="pinned_toast">Fixada</string>
+    <string name="unpinned_toast">Desafixada</string>
+    <string name="export_txt_done">Salvo como .txt</string>
+    <string name="export_failed">Falha na exportação</string>
+    <string name="export_zip_done">Notas exportadas para ZIP: %d. O arquivo não é criptografado — guarde-o em local seguro.</string>
+    <string name="export_zip_failed">Falha na exportação ZIP</string>
+    <string name="export_json_done">Notas exportadas para JSON: %d. O arquivo não é criptografado — guarde-o em local seguro.</string>
+    <string name="export_json_failed">Falha na exportação JSON</string>
+    <string name="import_txt_done">.txt importado</string>
+    <string name="import_txt_failed">Não foi possível importar o arquivo</string>
+    <string name="import_txt_duplicate">Este texto já está nas suas notas</string>
+    <string name="import_too_large">Arquivo grande demais (máx. %d MB)</string>
+    <string name="import_backup_done">Notas importadas: %1$d · duplicadas ignoradas: %2$d</string>
+    <string name="import_backup_failed">Não foi possível importar o backup</string>
+    <string name="settings_font_size_value">Tamanho da fonte: %dsp</string>
+    <string name="trash_emptied">Lixeira esvaziada</string>
+    <string name="trash_restored">Nota restaurada</string>
+    <string name="trash_confirm_delete_one">Excluir esta nota para sempre? Não será possível restaurá-la.</string>
+    <string name="trash_days_left">Dias restantes: %d</string>
+    <string name="widget_locked_body">Toque para abrir</string>
+    <string name="auth_subtitle_export">A exportação contém notas privadas sem criptografia</string>
+    <string name="auth_pin_hint">PIN</string>
+    <string name="auth_pin_set_hint">4+ dígitos (vazio = remover)</string>
+    <string name="auth_pin_wrong_left">PIN incorreto. Tentativas restantes: %d</string>
+    <string name="auth_pin_lockout">Muitas tentativas falhas. Tente novamente em %d s</string>
+    <string name="auth_pin_removed">PIN removido</string>
+    <string name="auth_pin_remove_refused">Não é possível remover o PIN: há notas bloqueadas ou o bloqueio do app está ativo, e não há bloqueio de tela configurado</string>
+    <string name="reminder_repeat_title">Repetir</string>
+    <string name="reminder_banner_repeat">⏰ %1$s · %2$s</string>
+    <string name="exact_alarm_title">Lembretes no horário</string>
+    <string name="exact_alarm_message">No momento, o Android permite a este app apenas alarmes aproximados, então um lembrete pode chegar alguns minutos atrasado. Permita “Alarmes e lembretes” para recebê-lo no horário exato.</string>
+    <string name="exact_alarm_open">Permitir</string>
+    <string name="exact_alarm_later">Agora não</string>
+    <string name="miui_autostart_title">Lembretes após reiniciar</string>
+    <string name="miui_autostart_message">Celulares Xiaomi, Redmi e POCO bloqueiam a inicialização automática de apps novos. Sem ela, depois de reiniciar o celular os lembretes só voltam quando você abre o W3ir. Ative a inicialização automática para o W3ir.</string>
+    <string name="save_failed_status">Não salvo</string>
+    <string name="save_failed_toast">Não foi possível salvar a nota. O texto continua na tela — libere espaço e edite novamente.</string>
+    <string name="settings_prefer_app_pin">Pedir o PIN do app em vez do bloqueio do dispositivo</string>
+    <string name="auth_pin_confirm_title">Repita o PIN</string>
+    <string name="auth_pin_mismatch">Os PINs não coincidem. O PIN não foi alterado.</string>
+    <string name="replace_one">Subst.</string>
+    <string name="replace_all">Todas</string>
+    <string name="action_checklist">Item de checklist</string>
+    <string name="action_voice">Entrada por voz</string>
+    <string name="action_timestamp">Inserir data e hora</string>
+    <string name="reminder_cleared_action">Cancelar lembrete</string>
+    <string name="find_prev">Ocorrência anterior</string>
+    <string name="find_next">Próxima ocorrência</string>
+    <string name="close">Fechar</string>
+    <string name="clear_search">Limpar pesquisa</string>
+    <string name="settings_help">Ajuda</string>
+    <string name="action_help">Guia rápido</string>
+    <string name="settings_about">Sobre o app</string>
+    <string name="about_version">Versão %s</string>
+    <string name="about_font_license">Licença da fonte (Pixelify Sans, OFL 1.1)</string>
+    <string name="about_other_apps">Outros apps do autor</string>
+    <string name="about_app_bookvoices">BookVoices: player offline para seus audiolivros</string>
+    <string name="action_backup_encrypted">Backup criptografado (senha)</string>
+    <string name="backup_password_title">Senha do backup</string>
+    <string name="backup_password_confirm_title">Repita a senha do backup</string>
+    <string name="backup_password_hint">Senha</string>
+    <string name="backup_password_too_short">A senha deve ter pelo menos 10 caracteres</string>
+    <string name="backup_password_hint_new">Pelo menos 10 caracteres, de preferência uma frase de várias palavras</string>
+    <string name="export_private_title">Notas privadas</string>
+    <string name="export_private_message">ZIP e JSON não são criptografados. Deixar as notas privadas de fora ou incluí-las como texto simples? Para transferi-las com segurança, use o backup criptografado .w3ir.</string>
+    <string name="export_private_skip">Deixar de fora</string>
+    <string name="export_private_include">Incluir sem criptografia</string>
+    <string name="export_private_excluded">Notas privadas deixadas de fora: %d</string>
+    <string name="backup_password_mismatch">As senhas não coincidem</string>
+    <string name="busy_encrypting">Criptografando…</string>
+    <string name="busy_decrypting">Descriptografando…</string>
+    <string name="busy_importing">Importando…</string>
+    <string name="export_encrypted_failed">Falha na exportação criptografada</string>
+    <string name="import_password_title">Digite a senha do backup</string>
+    <string name="import_wrong_password">Senha incorreta</string>
+    <string name="import_locked_no_auth">Notas privadas foram importadas, mas ainda não há PIN nem bloqueio de tela configurado</string>
+    <string name="action_lock_now">Bloquear agora</string>
+    <string name="settings_app_lock_timeout">Atraso do bloqueio automático</string>
+    <string name="settings_app_lock_timeout_value">Bloqueio automático: %s</string>
+    <string name="widget_quick_create_option">+ Widget de criação rápida (sem nota fixada)</string>
+    <string name="action_select">Selecionar várias</string>
+    <string name="action_select_all">Selecionar todas</string>
+    <string name="selection_count">Selecionadas: %d</string>
+    <string name="batch_deleted_toast">Movidas para a lixeira: %d</string>
+    <string name="settings_auto_backup">Backup criptografado automático (.w3ir)</string>
+    <string name="settings_auto_backup_keep">Cópias automáticas a manter</string>
+    <string name="settings_auto_backup_keep_value">Manter últimas cópias: %d</string>
+    <string name="action_auto_backup_now">Fazer backup automático agora</string>
+    <string name="action_check_backup_password">Verificar senha do backup</string>
+    <string name="backup_password_check_ok">Correto: esta é a senha do backup automático.</string>
+    <string name="backup_password_check_wrong">Não corresponde à senha do backup automático. Se ela foi perdida, desative e ative o backup automático para definir uma nova (as cópias antigas mantêm a senha antiga).</string>
+    <string name="auto_backup_status">%1$s · %2$s</string>
+    <string name="auto_backup_failed">Falha no backup automático</string>
+    <string name="auto_backup_error_status">Falha no último backup automático: %s</string>
+    <string name="backup_password_warning">Anote esta senha — sem ela, não será possível restaurar os backups criptografados.</string>
+    <string name="auto_backup_err_no_access">sem acesso à pasta de backup. Escolha a pasta novamente (desative e ative o backup automático).</string>
+    <string name="auto_backup_err_no_space">espaço de armazenamento insuficiente.</string>
+    <string name="auto_backup_err_password">a senha salva não pode mais ser lida. Desative e ative o backup automático novamente.</string>
+    <string name="auto_backup_err_locked_notes">algumas notas privadas não puderam ser descriptografadas; os backups anteriores foram mantidos.</string>
+    <string name="auto_backup_err_other">erro inesperado. Tente novamente nas Configurações.</string>
+    <string name="auto_backup_banner">⚠ %s Toque para abrir as Configurações.</string>
+    <string-array name="app_lock_timeout_labels">
+        <item>Imediatamente</item>
+        <item>30 s</item>
+        <item>1 min</item>
+        <item>5 min</item>
+    </string-array>
+    <string name="help_content" formatted="false">• Lista: a primeira linha de uma nota é o seu título. Deslize para a direita para fixar e para a esquerda para mover para a lixeira (por alguns segundos, toque em DESFAZER para recuperá-la). Um toque longo abre o menu da nota: Compartilhar, Copiar texto, Exportar para .txt, Etiqueta de cor, Bloquear, Selecionar várias.\n\n• Várias notas de uma vez: depois de “Selecionar várias”, toque nas notas para marcá-las e então fixe, colora ou exclua todas juntas. A exclusão em lote também pode ser desfeita.\n\n• Busca e filtros: a barra de busca na parte de baixo procura no texto e nas tags. Escreva #palavra em uma nota para ganhar um filtro de tag; etiquetas de cor adicionam um filtro de cor. “Ordenar” muda a ordem. Notas privadas nunca aparecem na busca nem nas tags.\n\n• Editor: o texto é salvo automaticamente enquanto você digita. A barra tem desfazer/refazer, item de checklist, entrada por voz, data e hora, Localizar e substituir, lembrete e bloquear. Em “Opções” ficam, entre outros, Fixar, Etiqueta de cor, Copiar texto, Estatísticas de caracteres, Exportar para .txt e Compartilhar.\n\n• Checklists e links: linhas que começam com [ ] ou [x] são tarefas, e Enter continua a lista. No modo Visualizar você pode marcar caixas e abrir links, telefones e e-mails. Toque e segure um link para copiá-lo, ou selecione qualquer trecho de texto para copiar.\n\n• Lembretes: únicos, ou todo dia, semana, mês ou ano. As repetições contam a partir da primeira data, então um lembrete para o dia 31 toca no último dia dos meses mais curtos. No Android 12+, permita “Alarmes e lembretes” para que cheguem na hora.\n\n• Lixeira: as notas excluídas ficam lá por 30 dias e podem ser restauradas.\n\n• Notas privadas e bloqueio: “Bloquear” criptografa a nota com uma chave que nunca sai deste aparelho (Android Keystore); para abri-la é preciso digital, bloqueio de tela ou PIN do app. “Bloquear o app ao abrir” protege o app inteiro, com atraso do bloqueio automático; “Bloquear agora” fica em “Opções”. Com o bloqueio ativo, o widget e as notificações ocultam o texto das notas. Após 5 PINs errados, aplica-se uma espera crescente. O bloqueio protege as telas do app; a criptografia protege as notas privadas se o arquivo do banco de dados for copiado.\n\n• O que não guardar: frases-semente de carteiras de cripto e senhas de contas importantes. As notas privadas protegem contra a cópia do arquivo do banco de dados, não contra quem tem seu celular desbloqueado. Guarde senhas em um gerenciador de senhas (por exemplo, KeePassDX ou Bitwarden) e frases-semente offline, no papel. Se você copiar uma nota privada, o W3ir tenta limpar a área de transferência após um minuto.\n\n• Backups: o app funciona sem internet e o backup em nuvem do Android está desativado, então faça seus próprios backups. A melhor opção é um backup .w3ir criptografado com senha, manual ou automático em uma pasta escolhida por você (só as cópias mais recentes são mantidas). Anote a senha: sem ela nenhum backup pode ser restaurado. As exportações ZIP e JSON não são criptografadas e só incluem notas privadas se você escolher.\n\n• Restaurar: “Importar de JSON / ZIP” também abre arquivos .w3ir; notas que já existem são ignoradas. Se um backup automático falhar, aparece na lista um aviso com o motivo: toque nele para abrir as Configurações.\n\n• Mais: o widget da tela inicial mostra uma nota escolhida ou cria uma nova; um toque longo no ícone do app oferece “Nova nota” e “Ditar nota”; compartilhe texto de outros apps com o W3ir ou abra arquivos .txt nele. Tema, fonte, tamanho do texto, teclas e idioma ficam nas Configurações.</string>
+    <string-array name="color_labels">
+        <item>Sem etiqueta</item>
+        <item>Azul</item>
+        <item>Verde</item>
+        <item>Âmbar</item>
+        <item>Vermelha</item>
+        <item>Roxa</item>
+    </string-array>
+    <string-array name="reminder_repeat_labels">
+        <item>Uma vez</item>
+        <item>Diariamente</item>
+        <item>Semanalmente</item>
+        <item>Mensalmente</item>
+        <item>Anualmente</item>
+    </string-array>
+    <plurals name="chars_count">
+        <item quantity="one">%d caractere</item>
+        <item quantity="many">%d de caracteres</item>
+        <item quantity="other">%d caracteres</item>
+    </plurals>
+    <plurals name="words_count">
+        <item quantity="one">%d palavra</item>
+        <item quantity="many">%d de palavras</item>
+        <item quantity="other">%d palavras</item>
+    </plurals>
+    <plurals name="export_encrypted_done">
+        <item quantity="one">%d nota criptografada</item>
+        <item quantity="many">%d de notas criptografadas</item>
+        <item quantity="other">%d notas criptografadas</item>
+    </plurals>
+    <plurals name="export_skipped_locked">
+        <item quantity="one">Aviso: não foi possível descriptografar %d nota privada e ela foi ignorada</item>
+        <item quantity="many">Aviso: não foi possível descriptografar %d de notas privadas e elas foram ignoradas</item>
+        <item quantity="other">Aviso: não foi possível descriptografar %d notas privadas e elas foram ignoradas</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+Première version sur Google Play.
+• Notes en texte brut avec enregistrement automatique, listes, tags et repères de couleur
+• Notes privées chiffrées, verrouillage par empreinte ou PIN
+• Sauvegardes chiffrées .w3ir et sauvegarde automatique dans votre dossier
+• Rappels uniques et récurrents
+• Thèmes rétro, police pixel, widget, 7 langues

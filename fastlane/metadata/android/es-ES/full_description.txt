@@ -1,0 +1,52 @@
+Bloc de notas W3ir es un bloc rápido y tranquilo inspirado en los teléfonos clásicos de teclas de los años 2000. Se abre directamente en su lista de notas, guarda todo como texto plano y funciona completamente sin conexión.
+
+SIN INTERNET, SIN ANUNCIOS, SIN RASTREO
+La aplicación ni siquiera tiene permiso de internet. Sin cuenta, sin anuncios, sin analíticas. Sus notas se quedan en su teléfono.
+
+ESCRIBA SIN OBSTÁCULOS
+• Inicio instantáneo, sin pantalla de bienvenida
+• La primera línea se convierte en el título, sin campo aparte
+• Guardado automático al escribir, Deshacer/Rehacer, buscar y reemplazar
+• Contador de caracteres y palabras, insertar fecha y hora
+• Listas de verificación [ ] / [x] que continúan con Enter
+• Dictado a texto sin permiso de micrófono
+• Al pegar, siempre texto plano
+
+ORGANICE CON SENCILLEZ
+• Fije las notas importantes arriba
+• #etiquetas y marcas de color con filtro
+• Búsqueda instantánea con coincidencias resaltadas
+• Selección múltiple: fije, marque con color o elimine varias notas a la vez, con Deshacer
+• La papelera guarda lo eliminado durante 30 días
+
+PROTEJA LO IMPORTANTE
+• Notas privadas cifradas con AES-256-GCM (clave en Android Keystore)
+• Bloqueo con huella o PIN, bloqueo automático tras el tiempo que usted elija
+• El texto privado nunca aparece en la lista, la búsqueda, el widget ni las notificaciones
+• Las capturas de pantalla del contenido protegido están bloqueadas
+
+COPIAS DE SEGURIDAD SIN NUBE
+• Copia cifrada .w3ir con su propia contraseña
+• Copia cifrada automática en la carpeta que usted elija, conservando las últimas 3–20
+• Exportar e importar .txt, ZIP y JSON; el formato se detecta automáticamente
+• Un fallo de copia nunca pasa inadvertido: la aplicación muestra el motivo
+
+RECORDATORIOS
+• Únicos o periódicos: diarios, semanales, mensuales, anuales (cumpleaños, aniversarios)
+• El día 31 pasa al último día de los meses cortos y el 29 de febrero al 28; la hora se mantiene con el cambio de horario
+• Los recordatorios vuelven tras reiniciar o cambiar de zona horaria
+
+ESTILO RETRO
+• Temas: Clásico claro, LCD monocromo (pantalla gris verdosa), AMOLED Black o como el sistema
+• Fuentes: píxel retro, monoespaciada o del sistema
+• Teclas de función opcionales abajo, como en un teléfono clásico
+• Widget en la pantalla de inicio con la nota que elija
+
+ADEMÁS
+• Comparta texto desde cualquier aplicación directamente a una nota nueva
+• Enlaces, teléfonos y correos son pulsables en modo Ver
+• Accesos directos en el icono: Nota nueva, Dictar nota
+• 7 idiomas: inglés, ucraniano, polaco, alemán, español, francés, portugués (Brasil)
+• La Ayuda integrada explica cada función y cómo funciona la protección
+
+Pequeña (unos 1,4 MB), Android 8.0 o posterior.

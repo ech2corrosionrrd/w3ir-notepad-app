@@ -1,0 +1,52 @@
+W3ir Notepad is a fast, quiet notepad inspired by the classic feature phones of the 2000s. It opens straight to your notes, keeps everything as plain text and works completely offline.
+
+NO INTERNET, NO ADS, NO TRACKING
+The app does not even have the internet permission. No account, no ads, no analytics. Your notes stay on your phone.
+
+WRITE WITHOUT FRICTION
+• Instant start, no splash screen
+• The first line becomes the title, no separate title field
+• Autosave as you type, Undo/Redo, find and replace
+• Character and word counter, insert date and time
+• Checklists with [ ] / [x] that continue on Enter
+• Voice input into text, without the microphone permission
+• Paste always arrives as plain text
+
+ORGANIZE SIMPLY
+• Pin important notes to the top
+• #tags and color labels with filtering
+• Instant search with highlighted matches
+• Multi-select: pin, color or delete many notes at once, with Undo
+• Trash keeps deleted notes for 30 days
+
+PROTECT WHAT MATTERS
+• Private notes encrypted with AES-256-GCM (key in Android Keystore)
+• App lock with fingerprint or PIN, auto-lock after a timeout you choose
+• Private text never shows in the list, search, widget or notifications
+• Screenshots of protected content are blocked
+
+BACK UP WITHOUT A CLOUD
+• Encrypted .w3ir backup with your own password
+• Automatic encrypted backup to a folder you choose, keeping the last 3–20 copies
+• Export and import .txt, ZIP and JSON; the format is detected automatically
+• A failed backup is never silent: you see the reason in the app
+
+REMINDERS
+• One-time or repeating: daily, weekly, monthly, yearly (birthdays, anniversaries)
+• 31st becomes the last day of short months, Feb 29 becomes Feb 28; time is kept across daylight saving changes
+• Reminders return after a reboot or a time zone change
+
+RETRO LOOK
+• Themes: Classic light, Monochrome LCD (green-gray screen), AMOLED Black, or follow the system
+• Fonts: pixel retro font, monospace or system
+• Optional soft keys at the bottom, like on a classic phone
+• Home screen widget showing a chosen note
+
+MORE
+• Share text from any app straight into a new note
+• Links, phone numbers and emails are clickable in View mode
+• Shortcuts on the app icon: New note, Dictate note
+• 7 languages: English, Ukrainian, Polish, German, Spanish, French, Portuguese (Brazil)
+• Built-in Help explains every feature and how protection works
+
+Small (about 1.4 MB), Android 8.0 and newer.

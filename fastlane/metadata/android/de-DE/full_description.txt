@@ -1,0 +1,52 @@
+W3ir Notizblock ist ein schneller, ruhiger Notizblock im Stil klassischer Tastenhandys der 2000er. Er öffnet direkt Ihre Notizenliste, speichert alles als reinen Text und funktioniert komplett offline.
+
+KEIN INTERNET, KEINE WERBUNG, KEIN TRACKING
+Die App hat nicht einmal die Internetberechtigung. Kein Konto, keine Werbung, keine Analyse. Ihre Notizen bleiben auf Ihrem Telefon.
+
+SCHREIBEN OHNE UMWEGE
+• Sofortiger Start ohne Begrüßungsbildschirm
+• Die erste Zeile wird zum Titel, kein eigenes Titelfeld
+• Automatisches Speichern beim Tippen, Rückgängig/Wiederholen, Suchen und Ersetzen
+• Zeichen- und Wortzähler, Datum und Uhrzeit einfügen
+• Checklisten mit [ ] / [x], die mit Enter fortgesetzt werden
+• Spracheingabe als Text, ohne Mikrofonberechtigung
+• Einfügen immer als reiner Text
+
+EINFACH ORGANISIEREN
+• Wichtige Notizen oben anheften
+• #Tags und Farbmarkierungen mit Filter
+• Sofortsuche mit hervorgehobenen Treffern
+• Mehrfachauswahl: mehrere Notizen auf einmal anheften, markieren oder löschen, mit Rückgängig
+• Der Papierkorb bewahrt Gelöschtes 30 Tage auf
+
+SCHUTZ FÜR WICHTIGES
+• Private Notizen mit AES-256-GCM verschlüsselt (Schlüssel im Android Keystore)
+• App-Sperre per Fingerabdruck oder PIN, automatische Sperre nach einer Zeit Ihrer Wahl
+• Privater Text erscheint nie in Liste, Suche, Widget oder Benachrichtigungen
+• Screenshots geschützter Inhalte sind gesperrt
+
+SICHERUNG OHNE CLOUD
+• Verschlüsselte .w3ir-Sicherung mit Ihrem eigenen Passwort
+• Automatische verschlüsselte Sicherung in einen Ordner Ihrer Wahl, die letzten 3–20 Kopien bleiben erhalten
+• Export und Import von .txt, ZIP und JSON, das Format wird automatisch erkannt
+• Eine fehlgeschlagene Sicherung bleibt nie unbemerkt: die App zeigt den Grund
+
+ERINNERUNGEN
+• Einmalig oder wiederkehrend: täglich, wöchentlich, monatlich, jährlich (Geburtstage, Jahrestage)
+• Der 31. wird zum letzten Tag kürzerer Monate, der 29. Februar zum 28.; die Uhrzeit bleibt bei der Zeitumstellung gleich
+• Erinnerungen kehren nach Neustart und Zeitzonenwechsel zurück
+
+RETRO-LOOK
+• Designs: Klassisch hell, Monochrom-LCD (grünlich-grauer Bildschirm), AMOLED Black oder wie im System
+• Schriften: Pixel-Retro, Monospace oder System
+• Optionale Softkeys unten, wie bei einem klassischen Tastenhandy
+• Startbildschirm-Widget mit einer gewählten Notiz
+
+AUSSERDEM
+• Text aus jeder App direkt als neue Notiz teilen
+• Links, Telefonnummern und E-Mails sind in der Ansicht anklickbar
+• Verknüpfungen am App-Symbol: Neue Notiz, Notiz diktieren
+• 7 Sprachen: Englisch, Ukrainisch, Polnisch, Deutsch, Spanisch, Französisch, Portugiesisch (Brasilien)
+• Die integrierte Hilfe erklärt jede Funktion und wie der Schutz funktioniert
+
+Klein (etwa 1,4 MB), ab Android 8.0.

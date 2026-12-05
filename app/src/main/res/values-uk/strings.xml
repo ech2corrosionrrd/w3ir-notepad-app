@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every locale must have exactly the same keys and format arguments (LocalizationResourcesTest). -->
+<resources>
+    <string name="app_name">Блокнот W3ir</string>
+    <string name="soft_options">Функції</string>
+    <string name="soft_new">Нова</string>
+    <string name="soft_edit">Редагувати</string>
+    <string name="soft_view">Перегляд</string>
+    <string name="soft_back">Назад</string>
+    <string name="soft_exit">Вихід</string>
+    <string name="soft_restore">Відновити</string>
+    <string name="soft_empty_trash">Очистити</string>
+    <string name="search_hint">Пошук нотаток або #тегів…</string>
+    <string name="empty_notes">Немає нотаток.\nНатисніть «Нова», щоб створити першу.</string>
+    <string name="empty_search">Нічого не знайдено.</string>
+    <string name="empty_note_title">(Порожня нотатка)</string>
+    <string name="locked_note_preview">🔒 Приватна нотатка</string>
+    <string name="tag_all">Усі</string>
+    <string name="action_new_note">Створити нотатку</string>
+    <string name="action_voice_note">Продиктувати нотатку</string>
+    <string name="action_import_txt">Імпорт .txt</string>
+    <string name="action_export_txt">Експорт у .txt</string>
+    <string name="action_share">Надіслати</string>
+    <string name="action_copy_text">Копіювати текст</string>
+    <string name="action_paste_new">Нова нотатка з буфера обміну</string>
+    <string name="clipboard_copied">Скопійовано</string>
+    <string name="clipboard_empty">Буфер обміну порожній</string>
+    <string name="action_open_link">Відкрити</string>
+    <string name="action_copy_link">Копіювати</string>
+    <string name="open_link_failed">Немає додатка, щоб відкрити це посилання</string>
+    <string name="action_delete">Видалити в кошик</string>
+    <string name="action_pin">Закріпити</string>
+    <string name="action_unpin">Відкріпити</string>
+    <string name="action_lock">Заблокувати</string>
+    <string name="action_unlock">Зняти блокування</string>
+    <string name="action_color">Кольорова мітка</string>
+    <string name="action_stats">Статистика символів</string>
+    <string name="action_trash">Кошик</string>
+    <string name="action_settings">Налаштування</string>
+    <string name="action_backup_zip">Бекап усіх у ZIP (.txt)</string>
+    <string name="action_backup_json">Бекап усіх у JSON</string>
+    <string name="action_restore_backup">Імпорт з JSON / ZIP</string>
+    <string name="editor_hint">Почніть вводити текст…\nДодайте #теги для швидкого фільтрування.</string>
+    <string name="saved_status">Збережено</string>
+    <string name="saving_status">Збереження…</string>
+    <string name="undo">Скасувати</string>
+    <string name="redo">Повторити</string>
+    <string name="trash_title">Кошик</string>
+    <string name="trash_info">Видалені нотатки зберігаються 30 днів, після чого знищуються автоматично.</string>
+    <string name="trash_empty_state">Кошик порожній.</string>
+    <string name="trash_delete_forever">Видалити назавжди</string>
+    <string name="trash_confirm_empty">Очистити весь кошик назавжди?</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_theme">Тема оформлення</string>
+    <string name="theme_system">Як у системі (Класична / AMOLED)</string>
+    <string name="theme_classic">Класична світла</string>
+    <string name="theme_lcd">Монохромна LCD (ретро)</string>
+    <string name="theme_amoled">Сучасна темна (AMOLED Black)</string>
+    <string name="settings_font">Шрифт</string>
+    <string name="font_pixel">Ретро-піксельний</string>
+    <string name="font_monospace">Моноширинний</string>
+    <string name="font_system">Сучасний системний</string>
+    <string name="settings_font_size">Розмір шрифту</string>
+    <string name="settings_softkeys">Показувати нижню панель софт-клавіш</string>
+    <string name="settings_security">Безпека</string>
+    <string name="settings_app_lock">Блокувати вхід у додаток</string>
+    <string name="settings_set_pin">Встановити / змінити PIN-код</string>
+    <string name="settings_backup">Резервне копіювання (без хмари)</string>
+    <string name="settings_language">Мова</string>
+    <string name="language_system">Як у системі</string>
+    <string name="auth_title">Підтвердження особи</string>
+    <string name="auth_subtitle">Використайте біометрію або PIN-код</string>
+    <string name="auth_pin_title">Введіть PIN-код</string>
+    <string name="auth_pin_wrong">Невірний PIN-код</string>
+    <string name="auth_pin_saved">PIN-код збережено</string>
+    <string name="auth_pin_too_short">PIN має містити мінімум 4 цифри</string>
+    <string name="widget_name">Нотатка W3ir</string>
+    <string name="widget_config_title">Оберіть нотатку для віджета</string>
+    <string name="widget_empty">Натисніть, щоб відкрити Блокнот W3ir</string>
+    <string name="reminder_channel_name">Нагадування нотаток</string>
+    <string name="reminder_channel_desc">Локальні нагадування для нотаток Блокнота W3ir</string>
+    <string name="reminder_notification_title">Нагадування · Блокнот W3ir</string>
+    <string name="action_reminder">Нагадування</string>
+    <string name="reminder_set">Нагадування встановлено</string>
+    <string name="reminder_cleared">Нагадування скасовано</string>
+    <string name="reminder_past_error">Оберіть час у майбутньому</string>
+    <string name="action_find_replace">Пошук і заміна</string>
+    <string name="action_sort">Сортування</string>
+    <string name="sort_updated">За датою зміни</string>
+    <string name="sort_created">За датою створення</string>
+    <string name="sort_title">За алфавітом (А–Я)</string>
+    <string name="sort_length">За розміром тексту</string>
+    <string name="voice_not_available">Голосовий ввід недоступний на пристрої</string>
+    <string name="voice_prompt">Продиктуйте текст…</string>
+    <string name="find_hint">Знайти…</string>
+    <string name="replace_hint">Замінити на…</string>
+    <string name="undo_delete_banner">Переміщено в кошик</string>
+    <string name="undo_action">ПОВЕРНУТИ</string>
+    <string name="mode_view_badge">ПЕРЕГЛЯД</string>
+    <string name="mode_edit_badge">РЕДАГ.</string>
+    <string name="counter_format">%1$s · %2$s</string>
+    <string name="find_count">%1$d/%2$d</string>
+    <string name="replaced_count">Замінено: %d</string>
+    <string name="draft_discarded">Чернетку видалено</string>
+    <string name="note_open_failed">Не вдалося розшифрувати нотатку</string>
+    <string name="note_locked_toast">Нотатку захищено та зашифровано</string>
+    <string name="note_unlocked_toast">Блокування знято</string>
+    <string name="lock_requires_auth">Спершу встановіть PIN у налаштуваннях або блокування екрана пристрою</string>
+    <string name="notif_permission_denied">Дозвіл на сповіщення не надано</string>
+    <string name="notif_permission_settings_message">Без сповіщень нагадування не зможуть зʼявитися. Дозвольте сповіщення для W3ir у налаштуваннях системи.</string>
+    <string name="reminder_banner">⏰ %s</string>
+    <string name="reminder_needs_text">Спершу введіть текст нотатки</string>
+    <string name="stats_chars">Символів (з пробілами): %d</string>
+    <string name="stats_chars_no_spaces">Символів (без пробілів): %d</string>
+    <string name="stats_words">Слів: %d</string>
+    <string name="stats_lines">Рядків: %d</string>
+    <string name="stats_tags">Теги: %s</string>
+    <string name="pinned_toast">Закріплено</string>
+    <string name="unpinned_toast">Відкріплено</string>
+    <string name="export_txt_done">Збережено у .txt</string>
+    <string name="export_failed">Помилка експорту</string>
+    <string name="export_zip_done">Експортовано нотаток у ZIP: %d. Файл не зашифровано — зберігайте його в надійному місці.</string>
+    <string name="export_zip_failed">Помилка експорту ZIP</string>
+    <string name="export_json_done">Експортовано нотаток у JSON: %d. Файл не зашифровано — зберігайте його в надійному місці.</string>
+    <string name="export_json_failed">Помилка експорту JSON</string>
+    <string name="import_txt_done">Імпортовано .txt</string>
+    <string name="import_txt_failed">Не вдалося імпортувати файл</string>
+    <string name="import_txt_duplicate">Такий текст уже є серед нотаток</string>
+    <string name="import_too_large">Файл завеликий (максимум %d МБ)</string>
+    <string name="import_backup_done">Імпортовано нотаток: %1$d · пропущено дублікатів: %2$d</string>
+    <string name="import_backup_failed">Не вдалося імпортувати бекап</string>
+    <string name="settings_font_size_value">Розмір шрифту: %dsp</string>
+    <string name="trash_emptied">Кошик очищено</string>
+    <string name="trash_restored">Нотатку відновлено</string>
+    <string name="trash_confirm_delete_one">Видалити цю нотатку назавжди? Відновити її буде неможливо.</string>
+    <string name="trash_days_left">Залишилось днів: %d</string>
+    <string name="widget_locked_body">Натисніть, щоб відкрити</string>
+    <string name="auth_subtitle_export">Експорт містить приватні нотатки у відкритому вигляді</string>
+    <string name="auth_pin_hint">PIN</string>
+    <string name="auth_pin_set_hint">4+ цифри (порожньо — видалити)</string>
+    <string name="auth_pin_wrong_left">Невірний PIN-код. Залишилось спроб: %d</string>
+    <string name="auth_pin_lockout">Забагато невдалих спроб. Спробуйте через %d с</string>
+    <string name="auth_pin_removed">PIN-код видалено</string>
+    <string name="auth_pin_remove_refused">Не можна видалити PIN: є заблоковані нотатки або блокування входу, а блокування екрана пристрою не налаштоване</string>
+    <string name="reminder_repeat_title">Повторювати</string>
+    <string name="reminder_banner_repeat">⏰ %1$s · %2$s</string>
+    <string name="exact_alarm_title">Нагадування вчасно</string>
+    <string name="exact_alarm_message">Зараз Android дозволяє застосунку лише приблизні будильники, тож нагадування може запізнитися на кілька хвилин. Дозвольте «Будильники й нагадування», щоб воно приходило точно вчасно.</string>
+    <string name="exact_alarm_open">Дозволити</string>
+    <string name="exact_alarm_later">Не зараз</string>
+    <string name="miui_autostart_title">Нагадування після перезавантаження</string>
+    <string name="miui_autostart_message">Телефони Xiaomi, Redmi і POCO блокують автозапуск нових додатків. Без нього після перезавантаження нагадування повернуться, лише коли ви відкриєте W3ir. Увімкніть «Автозапуск» для W3ir.</string>
+    <string name="save_failed_status">Не збережено</string>
+    <string name="save_failed_toast">Не вдалося зберегти нотатку. Текст лишається на екрані — звільніть місце і спробуйте внести зміну ще раз.</string>
+    <string name="settings_prefer_app_pin">Запитувати PIN застосунку замість блокування пристрою</string>
+    <string name="auth_pin_confirm_title">Повторіть PIN-код</string>
+    <string name="auth_pin_mismatch">PIN-коди не збігаються. PIN не змінено.</string>
+    <string name="replace_one">Замін.</string>
+    <string name="replace_all">Усі</string>
+    <string name="action_checklist">Пункт чекліста</string>
+    <string name="action_voice">Голосовий ввід</string>
+    <string name="action_timestamp">Вставити дату й час</string>
+    <string name="reminder_cleared_action">Скасувати нагадування</string>
+    <string name="find_prev">Попередній збіг</string>
+    <string name="find_next">Наступний збіг</string>
+    <string name="close">Закрити</string>
+    <string name="clear_search">Очистити пошук</string>
+    <string name="settings_help">Довідка</string>
+    <string name="action_help">Коротка довідка</string>
+    <string name="settings_about">Про додаток</string>
+    <string name="about_version">Версія %s</string>
+    <string name="about_font_license">Ліцензія шрифту (Pixelify Sans, OFL 1.1)</string>
+    <string name="about_other_apps">Інші додатки автора</string>
+    <string name="about_app_bookvoices">BookVoices: офлайн-плеєр ваших аудіокниг</string>
+    <string name="action_backup_encrypted">Зашифрований бекап (з паролем)</string>
+    <string name="backup_password_title">Пароль для бекапу</string>
+    <string name="backup_password_confirm_title">Повторіть пароль бекапу</string>
+    <string name="backup_password_hint">Пароль</string>
+    <string name="backup_password_too_short">Пароль має містити щонайменше 10 символів</string>
+    <string name="backup_password_hint_new">Щонайменше 10 символів, найкраще фраза з кількох слів</string>
+    <string name="export_private_title">Приватні нотатки</string>
+    <string name="export_private_message">ZIP і JSON не шифруються. Пропустити приватні нотатки чи включити їх відкритим текстом? Щоб безпечно перенести приватні нотатки, використовуйте зашифрований бекап .w3ir.</string>
+    <string name="export_private_skip">Пропустити</string>
+    <string name="export_private_include">Включити відкритим текстом</string>
+    <string name="export_private_excluded">Приватні нотатки пропущено: %d</string>
+    <string name="backup_password_mismatch">Паролі не збігаються</string>
+    <string name="busy_encrypting">Шифрування…</string>
+    <string name="busy_decrypting">Розшифрування…</string>
+    <string name="busy_importing">Імпорт…</string>
+    <string name="export_encrypted_failed">Помилка зашифрованого експорту</string>
+    <string name="import_password_title">Введіть пароль бекапу</string>
+    <string name="import_wrong_password">Невірний пароль бекапу</string>
+    <string name="import_locked_no_auth">Імпортовано приватні нотатки, але PIN або блокування екрана ще не налаштовано</string>
+    <string name="action_lock_now">Заблокувати зараз</string>
+    <string name="settings_app_lock_timeout">Затримка автоблокування</string>
+    <string name="settings_app_lock_timeout_value">Автоблокування: %s</string>
+    <string name="widget_quick_create_option">+ Віджет швидкого створення (без нотатки)</string>
+    <string name="action_select">Вибрати кілька</string>
+    <string name="action_select_all">Вибрати всі</string>
+    <string name="selection_count">Вибрано: %d</string>
+    <string name="batch_deleted_toast">Переміщено в кошик: %d</string>
+    <string name="settings_auto_backup">Автоматичний зашифрований бекап (.w3ir)</string>
+    <string name="settings_auto_backup_keep">Скільки автокопій зберігати</string>
+    <string name="settings_auto_backup_keep_value">Зберігати останніх копій: %d</string>
+    <string name="action_auto_backup_now">Створити автобекап зараз</string>
+    <string name="action_check_backup_password">Перевірити пароль бекапу</string>
+    <string name="backup_password_check_ok">Правильно: це пароль автобекапу.</string>
+    <string name="backup_password_check_wrong">Не збігається з паролем автобекапу. Якщо пароль втрачено, вимкніть і ввімкніть автобекап, щоб задати новий (старі копії лишаться зі старим паролем).</string>
+    <string name="auto_backup_status">%1$s · %2$s</string>
+    <string name="auto_backup_failed">Помилка автобекапу</string>
+    <string name="auto_backup_error_status">Помилка останнього автобекапу: %s</string>
+    <string name="backup_password_warning">Запишіть цей пароль — без нього відновити зашифрований бекап неможливо.</string>
+    <string name="auto_backup_err_no_access">немає доступу до папки бекапів. Виберіть папку знову (вимкніть і ввімкніть автобекап).</string>
+    <string name="auto_backup_err_no_space">недостатньо місця в памʼяті.</string>
+    <string name="auto_backup_err_password">збережений пароль більше не читається. Вимкніть і знову ввімкніть автобекап.</string>
+    <string name="auto_backup_err_locked_notes">частину приватних нотаток не вдалося розшифрувати; старіші копії збережено.</string>
+    <string name="auto_backup_err_other">неочікувана помилка. Спробуйте ще раз у Налаштуваннях.</string>
+    <string name="auto_backup_banner">⚠ %s Натисніть, щоб відкрити Налаштування.</string>
+    <string-array name="app_lock_timeout_labels">
+        <item>Одразу</item>
+        <item>30 с</item>
+        <item>1 хв</item>
+        <item>5 хв</item>
+    </string-array>
+    <string name="help_content" formatted="false">• Список: перший рядок нотатки — її заголовок. Свайп вправо — закріпити, вліво — у Кошик (протягом кількох секунд можна натиснути «Повернути»). Довге натискання відкриває меню нотатки: «Надіслати», «Копіювати текст», «Експорт у .txt», «Кольорова мітка», «Заблокувати», «Вибрати кілька».\n\n• Кілька нотаток одразу: після «Вибрати кілька» торкайтеся нотаток, щоб позначити їх, а потім закріпіть, пофарбуйте чи видаліть усі разом. Масове видалення теж можна скасувати.\n\n• Пошук і фільтри: рядок пошуку внизу шукає в тексті й тегах. Напишіть #слово в нотатці — зʼявиться фільтр за тегом; кольорові мітки додають фільтр за кольором. «Сортування» змінює порядок. Приватні нотатки не потрапляють у пошук і теги.\n\n• Редактор: текст зберігається автоматично під час набору. На панелі — скасувати/повторити, пункт чекліста, голосове введення, дата й час, «Пошук і заміна», нагадування та блокування. У «Функціях» — зокрема «Закріпити», «Кольорова мітка», «Копіювати текст», «Статистика символів», «Експорт у .txt» і «Надіслати».\n\n• Чеклісти й посилання: рядки, що починаються з [ ] або [x], — це пункти, а Enter продовжує список. У режимі «Перегляд» можна ставити галочки й відкривати посилання, номери телефонів та email. Довге натискання на посилання дозволяє його скопіювати, а будь-який фрагмент тексту можна виділити й скопіювати.\n\n• Нагадування: одноразові або щодня, щотижня, щомісяця чи щороку. Повтори рахуються від першої дати, тож нагадування на 31-ше спрацює в останній день коротшого місяця. На Android 12+ дозвольте «Будильники й нагадування», щоб вони приходили вчасно.\n\n• Кошик: видалені нотатки зберігаються там 30 днів, і їх можна відновити.\n\n• Приватні нотатки й блокування: «Заблокувати» шифрує нотатку ключем, який ніколи не покидає цей пристрій (Android Keystore); щоб її відкрити, потрібні відбиток пальця, блокування екрана або PIN додатку. «Блокувати вхід у додаток» захищає весь додаток, із «Затримкою автоблокування»; «Заблокувати зараз» — у «Функціях». Поки блокування увімкнене, віджет і сповіщення не показують текст нотаток. Після 5 неправильних PIN діє затримка, що зростає. Блокування захищає екрани додатку, а шифрування — приватні нотатки, якщо файл бази скопіюють.\n\n• Що не варто зберігати: сід-фрази криптогаманців і паролі до важливих акаунтів. Приватні нотатки захищають від копіювання файлу бази, але не від того, хто має ваш розблокований телефон. Паролі тримайте в менеджері паролів (наприклад, KeePassDX або Bitwarden), а сід-фрази — офлайн на папері. Якщо скопіювати приватну нотатку, W3ir намагається очистити буфер обміну через хвилину.\n\n• Бекапи: додаток працює без інтернету, а хмарний бекап Android вимкнено, тож робіть копії самі. Найкращий варіант — зашифрований бекап .w3ir з паролем, вручну або автоматично у вибрану папку (зберігаються лише останні копії). Запишіть пароль: без нього бекап не відновити. Експорт у ZIP і JSON не зашифрований і без приватних нотаток, якщо ви явно не вирішите їх включити.\n\n• Відновлення: «Імпорт з JSON / ZIP» відкриває й файли .w3ir; нотатки, що вже є, пропускаються. Якщо автобекап не вдався, у списку зʼявиться банер із причиною — натисніть його, щоб відкрити Налаштування.\n\n• Інше: віджет на головному екрані показує вибрану нотатку або створює нову; довге натискання іконки додатку — «Створити нотатку» або «Продиктувати нотатку»; надсилайте текст з інших додатків у W3ir або відкривайте ним файли .txt. Тема, шрифт, розмір тексту, софт-клавіші й мова — у Налаштуваннях.</string>
+    <string-array name="color_labels">
+        <item>Без мітки</item>
+        <item>Синя</item>
+        <item>Зелена</item>
+        <item>Бурштинова</item>
+        <item>Червона</item>
+        <item>Фіолетова</item>
+    </string-array>
+    <string-array name="reminder_repeat_labels">
+        <item>Одноразово</item>
+        <item>Щодня</item>
+        <item>Щотижня</item>
+        <item>Щомісяця</item>
+        <item>Щороку</item>
+    </string-array>
+    <plurals name="chars_count">
+        <item quantity="one">%d симв.</item>
+        <item quantity="few">%d симв.</item>
+        <item quantity="many">%d симв.</item>
+        <item quantity="other">%d симв.</item>
+    </plurals>
+    <plurals name="words_count">
+        <item quantity="one">%d слово</item>
+        <item quantity="few">%d слова</item>
+        <item quantity="many">%d слів</item>
+        <item quantity="other">%d слова</item>
+    </plurals>
+    <plurals name="export_encrypted_done">
+        <item quantity="one">Зашифровано %d нотатку</item>
+        <item quantity="few">Зашифровано %d нотатки</item>
+        <item quantity="many">Зашифровано %d нотаток</item>
+        <item quantity="other">Зашифровано %d нотатки</item>
+    </plurals>
+    <plurals name="export_skipped_locked">
+        <item quantity="one">Увага: %d приватну нотатку не вдалося розшифрувати, її пропущено</item>
+        <item quantity="few">Увага: %d приватні нотатки не вдалося розшифрувати, їх пропущено</item>
+        <item quantity="many">Увага: %d приватних нотаток не вдалося розшифрувати, їх пропущено</item>
+        <item quantity="other">Увага: %d приватної нотатки не вдалося розшифрувати, їх пропущено</item>
+    </plurals>
+</resources>

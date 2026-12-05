@@ -1,0 +1,52 @@
+Bloc-notes W3ir est un bloc-notes rapide et discret inspiré des téléphones à touches des années 2000. Il s'ouvre directement sur vos notes, enregistre tout en texte brut et fonctionne entièrement hors ligne.
+
+NI INTERNET, NI PUB, NI PISTAGE
+L'application n'a même pas l'autorisation Internet. Pas de compte, pas de publicité, pas d'analyse. Vos notes restent sur votre téléphone.
+
+ÉCRIVEZ SANS FRICTION
+• Démarrage instantané, sans écran d'accueil
+• La première ligne devient le titre, pas de champ séparé
+• Enregistrement automatique pendant la saisie, Annuler/Rétablir, rechercher et remplacer
+• Compteur de caractères et de mots, insertion de la date et de l'heure
+• Listes de contrôle [ ] / [x] qui continuent avec Entrée
+• Dictée en texte, sans autorisation du micro
+• Le collage arrive toujours en texte brut
+
+ORGANISEZ SIMPLEMENT
+• Épinglez les notes importantes en haut
+• #tags et repères de couleur avec filtre
+• Recherche instantanée avec correspondances surlignées
+• Sélection multiple : épinglez, colorez ou supprimez plusieurs notes à la fois, avec Annuler
+• La corbeille conserve les notes supprimées 30 jours
+
+PROTÉGEZ L'ESSENTIEL
+• Notes privées chiffrées en AES-256-GCM (clé dans Android Keystore)
+• Verrouillage par empreinte ou PIN, verrouillage automatique après le délai de votre choix
+• Le texte privé n'apparaît jamais dans la liste, la recherche, le widget ou les notifications
+• Les captures d'écran du contenu protégé sont bloquées
+
+SAUVEGARDE SANS CLOUD
+• Sauvegarde chiffrée .w3ir avec votre propre mot de passe
+• Sauvegarde chiffrée automatique dans le dossier de votre choix, en gardant les 3 à 20 dernières
+• Export et import .txt, ZIP et JSON ; le format est détecté automatiquement
+• Un échec de sauvegarde n'est jamais silencieux : l'application en affiche la cause
+
+RAPPELS
+• Uniques ou récurrents : quotidiens, hebdomadaires, mensuels, annuels (anniversaires)
+• Le 31 devient le dernier jour des mois courts, le 29 février le 28 ; l'heure reste la même au changement d'heure
+• Les rappels reviennent après un redémarrage ou un changement de fuseau horaire
+
+LOOK RÉTRO
+• Thèmes : Classique clair, LCD monochrome (écran gris-vert), AMOLED Black ou comme le système
+• Polices : pixel rétro, à chasse fixe ou système
+• Touches programmables en bas, au choix, comme sur un téléphone classique
+• Widget d'écran d'accueil avec la note de votre choix
+
+ET AUSSI
+• Partagez du texte depuis n'importe quelle application vers une nouvelle note
+• Liens, numéros et e-mails sont cliquables en mode Lecture
+• Raccourcis sur l'icône : Nouvelle note, Dicter une note
+• 7 langues : anglais, ukrainien, polonais, allemand, espagnol, français, portugais (Brésil)
+• L'aide intégrée explique chaque fonction et le fonctionnement de la protection
+
+Légère (environ 1,4 Mo), Android 8.0 et versions ultérieures.

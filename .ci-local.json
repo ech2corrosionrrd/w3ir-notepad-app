@@ -1,0 +1,6 @@
+{
+  "steps": [
+    ["кодування, юніт-тести, lint", "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci-local.ps1 -Fast"],
+    ["release (R8) і перевірка дозволів", "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci-local.ps1 -ReleaseOnly", { "slow": true }]
+  ]
+}

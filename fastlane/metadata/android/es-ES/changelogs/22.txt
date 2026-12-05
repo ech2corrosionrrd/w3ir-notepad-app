@@ -1,0 +1,6 @@
+Primera versión en Google Play.
+• Notas de texto plano con guardado automático, listas, etiquetas y marcas de color
+• Notas privadas cifradas, bloqueo con huella o PIN
+• Copias cifradas .w3ir y copia automática en su carpeta
+• Recordatorios únicos y periódicos
+• Temas retro, fuente de píxeles, widget, 7 idiomas

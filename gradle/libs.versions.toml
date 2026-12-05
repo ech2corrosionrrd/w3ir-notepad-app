@@ -1,0 +1,49 @@
+[versions]
+# Тулчейн той самий, що в SoundFlow / audio_book / bookvoices: AGP 9 / Kotlin 2.4 / Gradle 9.
+# AGP 9 має вбудований Kotlin: плагін org.jetbrains.kotlin.android не потрібен,
+# kotlinOptions замінено на kotlin { compilerOptions { … } }. KSP має власну нумерацію.
+agp = "9.4.1"
+kotlin = "2.4.21"
+ksp = "2.3.14"
+
+coreKtx = "1.19.1"
+appcompat = "1.8.0"
+recyclerview = "1.4.0"
+lifecycle = "2.11.1"
+# 1.1.0 — остання стабільна; 1.2.x досі alpha.
+biometric = "1.1.0"
+coroutines = "1.11.0"
+# Room свідомо на 2.7.1, як в audio_book і bookvoices: 2.8 читає схеми через новішу
+# kotlinx-serialization і ламає room-testing (тести міграцій) з AbstractMethodError.
+room = "2.7.1"
+
+junit = "4.13.2"
+androidxTestJunit = "1.3.0"
+androidxTestCore = "1.7.0"
+androidxTestRunner = "1.7.0"
+json = "20260814"
+
+[libraries]
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+junit = { module = "junit:junit", version.ref = "junit" }
+androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+json = { module = "org.json:json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+# Не застосовується: лише кладе KGP (версія kotlin вище) на classpath, щоб вбудований Kotlin в AGP 9
+# компілював саме цією версією, а не своєю типовою (2.2.x).
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

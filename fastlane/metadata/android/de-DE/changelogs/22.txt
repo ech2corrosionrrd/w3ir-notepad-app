@@ -1,0 +1,6 @@
+Erste Veröffentlichung bei Google Play.
+• Notizen als reiner Text mit automatischem Speichern, Checklisten, Tags und Farbmarkierungen
+• Verschlüsselte private Notizen, App-Sperre per Fingerabdruck oder PIN
+• Verschlüsselte .w3ir-Sicherungen und automatische Sicherung in Ihren Ordner
+• Einmalige und wiederkehrende Erinnerungen
+• Retro-Designs, Pixelschrift, Widget, 7 Sprachen

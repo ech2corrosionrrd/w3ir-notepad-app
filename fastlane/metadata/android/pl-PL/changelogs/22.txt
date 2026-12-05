@@ -1,0 +1,6 @@
+Pierwsze wydanie w Google Play.
+• Notatki z czystym tekstem, autozapisem, listami kontrolnymi, tagami i kolorowymi etykietami
+• Szyfrowane prywatne notatki, blokada odciskiem palca lub PIN-em
+• Szyfrowane kopie .w3ir i automatyczna kopia do Twojego folderu
+• Przypomnienia jednorazowe i cykliczne
+• Motywy retro, czcionka pikselowa, widżet, 7 języków

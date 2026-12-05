@@ -1,0 +1,6 @@
+First release on Google Play.
+• Plain-text notes with autosave, checklists, tags and color labels
+• Encrypted private notes, app lock with fingerprint or PIN
+• Encrypted .w3ir backups and automatic backup to your folder
+• One-time and repeating reminders
+• Retro themes, pixel font, home screen widget, 7 languages

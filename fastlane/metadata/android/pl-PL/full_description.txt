@@ -1,0 +1,52 @@
+Notatnik W3ir to szybki, spokojny notatnik inspirowany klasycznymi telefonami komórkowymi z lat 2000. Otwiera się od razu na liście notatek, przechowuje wszystko jako czysty tekst i działa całkowicie offline.
+
+BEZ INTERNETU, REKLAM I ŚLEDZENIA
+Aplikacja nie ma nawet uprawnienia do internetu. Bez konta, bez reklam, bez analityki. Twoje notatki zostają w telefonie.
+
+PISZ BEZ PRZESZKÓD
+• Błyskawiczny start bez ekranu powitalnego
+• Pierwszy wiersz staje się tytułem, bez osobnego pola
+• Autozapis podczas pisania, Cofnij/Ponów, znajdź i zamień
+• Licznik znaków i słów, wstawianie daty i godziny
+• Listy kontrolne [ ] / [x], które kontynuują się po Enter
+• Dyktowanie do tekstu bez uprawnienia do mikrofonu
+• Wklejanie zawsze jako czysty tekst
+
+PROSTA ORGANIZACJA
+• Przypinanie ważnych notatek na górze
+• #tagi i kolorowe etykiety z filtrowaniem
+• Natychmiastowe wyszukiwanie z podświetleniem
+• Zaznaczanie wielu: przypnij, oznacz kolorem lub usuń kilka notatek naraz, z Cofnij
+• Kosz przechowuje usunięte notatki przez 30 dni
+
+OCHRONA TEGO, CO WAŻNE
+• Prywatne notatki szyfrowane AES-256-GCM (klucz w Android Keystore)
+• Blokada odciskiem palca lub PIN-em, automatyczna blokada po wybranym czasie
+• Tekst prywatnych notatek nie pojawia się na liście, w wyszukiwaniu, widżecie ani powiadomieniach
+• Zrzuty ekranu chronionej treści są zablokowane
+
+KOPIA ZAPASOWA BEZ CHMURY
+• Szyfrowana kopia .w3ir z Twoim hasłem
+• Automatyczna szyfrowana kopia do wybranego folderu, z ostatnimi 3–20 kopiami
+• Eksport i import .txt, ZIP i JSON, format rozpoznawany automatycznie
+• Nieudana kopia nigdy nie przechodzi bez echa: aplikacja pokazuje przyczynę
+
+PRZYPOMNIENIA
+• Jednorazowe lub cykliczne: codziennie, co tydzień, co miesiąc, co rok (urodziny, rocznice)
+• 31. dzień staje się ostatnim dniem krótszego miesiąca, 29 lutego — 28 lutego; godzina nie przesuwa się przy zmianie czasu
+• Przypomnienia wracają po ponownym uruchomieniu i zmianie strefy czasowej
+
+WYGLĄD RETRO
+• Motywy: Klasyczny jasny, Monochromatyczny LCD (zielonoszary ekran), AMOLED Black lub jak w systemie
+• Czcionki: pikselowa retro, o stałej szerokości lub systemowa
+• Opcjonalne klawisze funkcyjne na dole, jak w klasycznym telefonie
+• Widżet na ekranie głównym z wybraną notatką
+
+A TAKŻE
+• Udostępnij tekst z dowolnej aplikacji prosto do nowej notatki
+• Linki, numery telefonów i e-maile są klikalne w trybie podglądu
+• Skróty na ikonie: Nowa notatka, Podyktuj notatkę
+• 7 języków: angielski, ukraiński, polski, niemiecki, hiszpański, francuski, portugalski (Brazylia)
+• Wbudowana Pomoc wyjaśnia każdą funkcję i działanie ochrony
+
+Mała (około 1,4 MB), Android 8.0 i nowsze.

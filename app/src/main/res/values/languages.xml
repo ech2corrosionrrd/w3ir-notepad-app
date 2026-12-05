@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Language names are shown in their own language and never translated.
+     Order = order in the picker; tags must match res/xml/locales_config.xml. -->
+<resources>
+    <string-array name="language_tags" translatable="false">
+        <item>uk</item>
+        <item>en</item>
+        <item>pl</item>
+        <item>de</item>
+        <item>es</item>
+        <item>fr</item>
+        <item>pt-BR</item>
+    </string-array>
+    <string-array name="language_names" translatable="false">
+        <item>Українська</item>
+        <item>English</item>
+        <item>Polski</item>
+        <item>Deutsch</item>
+        <item>Español</item>
+        <item>Français</item>
+        <item>Português (Brasil)</item>
+    </string-array>
+</resources>

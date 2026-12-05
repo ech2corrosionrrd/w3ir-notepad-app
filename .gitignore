@@ -1,0 +1,21 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+**/build/
+captures/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Local machine config & secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.bak
+release-key-backup/

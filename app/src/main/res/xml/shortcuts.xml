@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Long-press launcher icon -> New Note (routes through MainActivity so App Lock applies) -->
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new"
+        android:shortcutShortLabel="@string/action_new_note"
+        android:shortcutLongLabel="@string/action_new_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.w3ir.notepad"
+            android:targetClass="com.w3ir.notepad.ui.MainActivity">
+            <extra android:name="extra_new_note" android:value="true" />
+        </intent>
+    </shortcut>
+
+    <!-- Long-press launcher icon -> Dictate Note (routes through MainActivity so App Lock applies) -->
+    <shortcut
+        android:shortcutId="voice_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_voice"
+        android:shortcutShortLabel="@string/action_voice_note"
+        android:shortcutLongLabel="@string/action_voice_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.w3ir.notepad"
+            android:targetClass="com.w3ir.notepad.ui.MainActivity">
+            <extra android:name="extra_voice_note" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every locale must have exactly the same keys and format arguments (LocalizationResourcesTest). -->
+<resources>
+    <string name="app_name">W3ir Notizblock</string>
+    <string name="soft_options">Optionen</string>
+    <string name="soft_new">Neu</string>
+    <string name="soft_edit">Bearbeiten</string>
+    <string name="soft_view">Ansicht</string>
+    <string name="soft_back">Zurück</string>
+    <string name="soft_exit">Beenden</string>
+    <string name="soft_restore">Wiederherstellen</string>
+    <string name="soft_empty_trash">Leeren</string>
+    <string name="search_hint">Notizen oder #Tags suchen…</string>
+    <string name="empty_notes">Noch keine Notizen.\nTippen Sie auf „Neu“, um die erste zu erstellen.</string>
+    <string name="empty_search">Nichts gefunden.</string>
+    <string name="empty_note_title">(Leere Notiz)</string>
+    <string name="locked_note_preview">🔒 Private Notiz</string>
+    <string name="tag_all">Alle</string>
+    <string name="action_new_note">Neue Notiz</string>
+    <string name="action_voice_note">Notiz diktieren</string>
+    <string name="action_import_txt">.txt importieren</string>
+    <string name="action_export_txt">Als .txt exportieren</string>
+    <string name="action_share">Teilen</string>
+    <string name="action_copy_text">Text kopieren</string>
+    <string name="action_paste_new">Neue Notiz aus der Zwischenablage</string>
+    <string name="clipboard_copied">Kopiert</string>
+    <string name="clipboard_empty">Die Zwischenablage ist leer</string>
+    <string name="action_open_link">Öffnen</string>
+    <string name="action_copy_link">Kopieren</string>
+    <string name="open_link_failed">Keine App kann diesen Link öffnen</string>
+    <string name="action_delete">In den Papierkorb</string>
+    <string name="action_pin">Anheften</string>
+    <string name="action_unpin">Loslösen</string>
+    <string name="action_lock">Sperren</string>
+    <string name="action_unlock">Sperre aufheben</string>
+    <string name="action_color">Farbmarkierung</string>
+    <string name="action_stats">Zeichenstatistik</string>
+    <string name="action_trash">Papierkorb</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_backup_zip">Alle als ZIP sichern (.txt)</string>
+    <string name="action_backup_json">Alle als JSON sichern</string>
+    <string name="action_restore_backup">Aus JSON / ZIP importieren</string>
+    <string name="editor_hint">Beginnen Sie zu schreiben…\nFügen Sie #Tags zum schnellen Filtern hinzu.</string>
+    <string name="saved_status">Gespeichert</string>
+    <string name="saving_status">Speichern…</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="trash_title">Papierkorb</string>
+    <string name="trash_info">Gelöschte Notizen werden 30 Tage aufbewahrt und danach automatisch entfernt.</string>
+    <string name="trash_empty_state">Der Papierkorb ist leer.</string>
+    <string name="trash_delete_forever">Endgültig löschen</string>
+    <string name="trash_confirm_empty">Den gesamten Papierkorb endgültig leeren?</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_theme">Design</string>
+    <string name="theme_system">Wie im System (Klassisch / AMOLED)</string>
+    <string name="theme_classic">Klassisch hell</string>
+    <string name="theme_lcd">Monochromes LCD (Retro)</string>
+    <string name="theme_amoled">Modern dunkel (AMOLED-Schwarz)</string>
+    <string name="settings_font">Schriftart</string>
+    <string name="font_pixel">Retro-Pixel</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="font_system">Moderne Systemschrift</string>
+    <string name="settings_font_size">Schriftgröße</string>
+    <string name="settings_softkeys">Untere Softkey-Leiste anzeigen</string>
+    <string name="settings_security">Sicherheit</string>
+    <string name="settings_app_lock">App beim Öffnen sperren</string>
+    <string name="settings_set_pin">PIN festlegen / ändern</string>
+    <string name="settings_backup">Sicherung (ohne Cloud)</string>
+    <string name="settings_language">Sprache</string>
+    <string name="language_system">Systemstandard</string>
+    <string name="auth_title">Identität bestätigen</string>
+    <string name="auth_subtitle">Verwenden Sie Biometrie oder Ihre PIN</string>
+    <string name="auth_pin_title">PIN eingeben</string>
+    <string name="auth_pin_wrong">Falsche PIN</string>
+    <string name="auth_pin_saved">PIN gespeichert</string>
+    <string name="auth_pin_too_short">Die PIN muss mindestens 4 Ziffern haben</string>
+    <string name="widget_name">W3ir-Notiz</string>
+    <string name="widget_config_title">Notiz für das Widget wählen</string>
+    <string name="widget_empty">Tippen, um W3ir Notizblock zu öffnen</string>
+    <string name="reminder_channel_name">Notiz-Erinnerungen</string>
+    <string name="reminder_channel_desc">Lokale Erinnerungen für Notizen in W3ir Notizblock</string>
+    <string name="reminder_notification_title">Erinnerung · W3ir Notizblock</string>
+    <string name="action_reminder">Erinnerung</string>
+    <string name="reminder_set">Erinnerung festgelegt</string>
+    <string name="reminder_cleared">Erinnerung entfernt</string>
+    <string name="reminder_past_error">Wählen Sie einen Zeitpunkt in der Zukunft</string>
+    <string name="action_find_replace">Suchen und ersetzen</string>
+    <string name="action_sort">Sortieren</string>
+    <string name="sort_updated">Nach Änderungsdatum</string>
+    <string name="sort_created">Nach Erstellungsdatum</string>
+    <string name="sort_title">Alphabetisch (A–Z)</string>
+    <string name="sort_length">Nach Textlänge</string>
+    <string name="voice_not_available">Spracheingabe ist auf diesem Gerät nicht verfügbar</string>
+    <string name="voice_prompt">Diktieren Sie Ihren Text…</string>
+    <string name="find_hint">Suchen…</string>
+    <string name="replace_hint">Ersetzen durch…</string>
+    <string name="undo_delete_banner">In den Papierkorb verschoben</string>
+    <string name="undo_action">RÜCKGÄNGIG</string>
+    <string name="mode_view_badge">ANSICHT</string>
+    <string name="mode_edit_badge">BEARB.</string>
+    <string name="counter_format">%1$s · %2$s</string>
+    <string name="find_count">%1$d/%2$d</string>
+    <string name="replaced_count">Ersetzt: %d</string>
+    <string name="draft_discarded">Entwurf verworfen</string>
+    <string name="note_open_failed">Die Notiz konnte nicht entschlüsselt werden</string>
+    <string name="note_locked_toast">Notiz gesperrt und verschlüsselt</string>
+    <string name="note_unlocked_toast">Sperre aufgehoben</string>
+    <string name="lock_requires_auth">Legen Sie zuerst in den Einstellungen eine PIN oder eine Displaysperre fest</string>
+    <string name="notif_permission_denied">Benachrichtigungsberechtigung nicht erteilt</string>
+    <string name="notif_permission_settings_message">Ohne Benachrichtigungen können keine Erinnerungen erscheinen. Erlauben Sie Benachrichtigungen für W3ir in den Systemeinstellungen.</string>
+    <string name="reminder_banner">⏰ %s</string>
+    <string name="reminder_needs_text">Geben Sie zuerst Text ein</string>
+    <string name="stats_chars">Zeichen (mit Leerzeichen): %d</string>
+    <string name="stats_chars_no_spaces">Zeichen (ohne Leerzeichen): %d</string>
+    <string name="stats_words">Wörter: %d</string>
+    <string name="stats_lines">Zeilen: %d</string>
+    <string name="stats_tags">Tags: %s</string>
+    <string name="pinned_toast">Angeheftet</string>
+    <string name="unpinned_toast">Losgelöst</string>
+    <string name="export_txt_done">Als .txt gespeichert</string>
+    <string name="export_failed">Export fehlgeschlagen</string>
+    <string name="export_zip_done">Nach ZIP exportierte Notizen: %d. Die Datei ist nicht verschlüsselt — bewahren Sie sie sicher auf.</string>
+    <string name="export_zip_failed">ZIP-Export fehlgeschlagen</string>
+    <string name="export_json_done">Nach JSON exportierte Notizen: %d. Die Datei ist nicht verschlüsselt — bewahren Sie sie sicher auf.</string>
+    <string name="export_json_failed">JSON-Export fehlgeschlagen</string>
+    <string name="import_txt_done">.txt importiert</string>
+    <string name="import_txt_failed">Datei konnte nicht importiert werden</string>
+    <string name="import_txt_duplicate">Dieser Text ist bereits in Ihren Notizen</string>
+    <string name="import_too_large">Datei ist zu groß (max. %d MB)</string>
+    <string name="import_backup_done">Importierte Notizen: %1$d · übersprungene Duplikate: %2$d</string>
+    <string name="import_backup_failed">Sicherung konnte nicht importiert werden</string>
+    <string name="settings_font_size_value">Schriftgröße: %dsp</string>
+    <string name="trash_emptied">Papierkorb geleert</string>
+    <string name="trash_restored">Notiz wiederhergestellt</string>
+    <string name="trash_confirm_delete_one">Diese Notiz endgültig löschen? Sie kann nicht wiederhergestellt werden.</string>
+    <string name="trash_days_left">Verbleibende Tage: %d</string>
+    <string name="widget_locked_body">Zum Öffnen tippen</string>
+    <string name="auth_subtitle_export">Der Export enthält private Notizen im Klartext</string>
+    <string name="auth_pin_hint">PIN</string>
+    <string name="auth_pin_set_hint">4+ Ziffern (leer = entfernen)</string>
+    <string name="auth_pin_wrong_left">Falsche PIN. Verbleibende Versuche: %d</string>
+    <string name="auth_pin_lockout">Zu viele Fehlversuche. Versuchen Sie es in %d s erneut</string>
+    <string name="auth_pin_removed">PIN entfernt</string>
+    <string name="auth_pin_remove_refused">Die PIN kann nicht entfernt werden: Es gibt gesperrte Notizen oder die App-Sperre ist aktiv, und keine Displaysperre ist eingerichtet</string>
+    <string name="reminder_repeat_title">Wiederholen</string>
+    <string name="reminder_banner_repeat">⏰ %1$s · %2$s</string>
+    <string name="exact_alarm_title">Pünktliche Erinnerungen</string>
+    <string name="exact_alarm_message">Android erlaubt dieser App derzeit nur ungefähre Wecker, daher kann eine Erinnerung einige Minuten zu spät kommen. Erlauben Sie „Wecker und Erinnerungen“, damit sie pünktlich erscheint.</string>
+    <string name="exact_alarm_open">Erlauben</string>
+    <string name="exact_alarm_later">Nicht jetzt</string>
+    <string name="miui_autostart_title">Erinnerungen nach einem Neustart</string>
+    <string name="miui_autostart_message">Xiaomi-, Redmi- und POCO-Telefone sperren den Autostart neuer Apps. Ohne ihn kehren Erinnerungen nach einem Neustart erst zurück, wenn Sie W3ir öffnen. Aktivieren Sie den Autostart für W3ir.</string>
+    <string name="save_failed_status">Nicht gespeichert</string>
+    <string name="save_failed_toast">Die Notiz konnte nicht gespeichert werden. Der Text bleibt auf dem Bildschirm — geben Sie Speicher frei und ändern Sie ihn erneut.</string>
+    <string name="settings_prefer_app_pin">App-PIN statt Gerätesperre abfragen</string>
+    <string name="auth_pin_confirm_title">PIN wiederholen</string>
+    <string name="auth_pin_mismatch">Die PINs stimmen nicht überein. Die PIN wurde nicht geändert.</string>
+    <string name="replace_one">Ers.</string>
+    <string name="replace_all">Alle</string>
+    <string name="action_checklist">Checklisten-Eintrag</string>
+    <string name="action_voice">Spracheingabe</string>
+    <string name="action_timestamp">Datum und Uhrzeit einfügen</string>
+    <string name="reminder_cleared_action">Erinnerung entfernen</string>
+    <string name="find_prev">Vorheriger Treffer</string>
+    <string name="find_next">Nächster Treffer</string>
+    <string name="close">Schließen</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="settings_help">Hilfe</string>
+    <string name="action_help">Kurzanleitung</string>
+    <string name="settings_about">Über die App</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_font_license">Schriftlizenz (Pixelify Sans, OFL 1.1)</string>
+    <string name="about_other_apps">Weitere Apps des Autors</string>
+    <string name="about_app_bookvoices">BookVoices: Offline-Player für Ihre Hörbücher</string>
+    <string name="action_backup_encrypted">Verschlüsselte Sicherung (Passwort)</string>
+    <string name="backup_password_title">Passwort für die Sicherung</string>
+    <string name="backup_password_confirm_title">Passwort wiederholen</string>
+    <string name="backup_password_hint">Passwort</string>
+    <string name="backup_password_too_short">Das Passwort muss mindestens 10 Zeichen lang sein</string>
+    <string name="backup_password_hint_new">Mindestens 10 Zeichen, am besten ein Satz aus mehreren Wörtern</string>
+    <string name="export_private_title">Private Notizen</string>
+    <string name="export_private_message">ZIP und JSON sind nicht verschlüsselt. Private Notizen weglassen oder als Klartext einschließen? Für eine sichere Übertragung nutzen Sie die verschlüsselte .w3ir-Sicherung.</string>
+    <string name="export_private_skip">Weglassen</string>
+    <string name="export_private_include">Als Klartext einschließen</string>
+    <string name="export_private_excluded">Private Notizen weggelassen: %d</string>
+    <string name="backup_password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="busy_encrypting">Verschlüsseln…</string>
+    <string name="busy_decrypting">Entschlüsseln…</string>
+    <string name="busy_importing">Importieren…</string>
+    <string name="export_encrypted_failed">Verschlüsselter Export fehlgeschlagen</string>
+    <string name="import_password_title">Passwort der Sicherung eingeben</string>
+    <string name="import_wrong_password">Falsches Sicherungspasswort</string>
+    <string name="import_locked_no_auth">Private Notizen wurden importiert, aber noch keine PIN oder Displaysperre ist eingerichtet</string>
+    <string name="action_lock_now">Jetzt sperren</string>
+    <string name="settings_app_lock_timeout">Verzögerung der Autosperre</string>
+    <string name="settings_app_lock_timeout_value">Autosperre: %s</string>
+    <string name="widget_quick_create_option">+ Schnellerstellungs-Widget (ohne Notiz)</string>
+    <string name="action_select">Mehrere auswählen</string>
+    <string name="action_select_all">Alle auswählen</string>
+    <string name="selection_count">Ausgewählt: %d</string>
+    <string name="batch_deleted_toast">In den Papierkorb verschoben: %d</string>
+    <string name="settings_auto_backup">Automatische verschlüsselte Sicherung (.w3ir)</string>
+    <string name="settings_auto_backup_keep">Anzahl gespeicherter Sicherungen</string>
+    <string name="settings_auto_backup_keep_value">Letzte Kopien behalten: %d</string>
+    <string name="action_auto_backup_now">Auto-Sicherung jetzt ausführen</string>
+    <string name="action_check_backup_password">Sicherungspasswort prüfen</string>
+    <string name="backup_password_check_ok">Richtig: Das ist das Passwort der Auto-Sicherung.</string>
+    <string name="backup_password_check_wrong">Stimmt nicht mit dem Passwort der Auto-Sicherung überein. Falls es verloren ist, schalten Sie die Auto-Sicherung aus und wieder ein, um ein neues festzulegen (ältere Kopien behalten das alte Passwort).</string>
+    <string name="auto_backup_status">%1$s · %2$s</string>
+    <string name="auto_backup_failed">Automatische Sicherung fehlgeschlagen</string>
+    <string name="auto_backup_error_status">Letzte Auto-Sicherung fehlgeschlagen: %s</string>
+    <string name="backup_password_warning">Notieren Sie sich dieses Passwort — ohne es lassen sich verschlüsselte Sicherungen nicht wiederherstellen.</string>
+    <string name="auto_backup_err_no_access">kein Zugriff auf den Sicherungsordner. Wählen Sie den Ordner erneut (Auto-Sicherung aus- und wieder einschalten).</string>
+    <string name="auto_backup_err_no_space">nicht genügend Speicherplatz.</string>
+    <string name="auto_backup_err_password">das gespeicherte Passwort kann nicht mehr gelesen werden. Schalten Sie die Auto-Sicherung aus und wieder ein.</string>
+    <string name="auto_backup_err_locked_notes">einige private Notizen konnten nicht entschlüsselt werden; ältere Sicherungen blieben erhalten.</string>
+    <string name="auto_backup_err_other">unerwarteter Fehler. Versuchen Sie es in den Einstellungen erneut.</string>
+    <string name="auto_backup_banner">⚠ %s Tippen Sie hier, um die Einstellungen zu öffnen.</string>
+    <string-array name="app_lock_timeout_labels">
+        <item>Sofort</item>
+        <item>30 Sek.</item>
+        <item>1 Min.</item>
+        <item>5 Min.</item>
+    </string-array>
+    <string name="help_content" formatted="false">• Liste: Die erste Zeile einer Notiz ist ihr Titel. Nach rechts wischen heftet sie an, nach links verschiebt sie in den Papierkorb (einige Sekunden lang können Sie RÜCKGÄNGIG tippen). Langes Drücken öffnet das Notizmenü: Teilen, Text kopieren, Als .txt exportieren, Farbmarkierung, Sperren, Mehrere auswählen.\n\n• Mehrere Notizen auf einmal: Tippen Sie nach „Mehrere auswählen“ auf Notizen, um sie zu markieren, und heften Sie sie gemeinsam an, färben oder löschen Sie sie. Auch das Löschen mehrerer Notizen lässt sich rückgängig machen.\n\n• Suche &amp; Filter: Die Suchleiste unten durchsucht Text und Tags. Schreiben Sie #Wort in eine Notiz, um einen Tag-Filter zu erhalten; Farbmarkierungen ergeben einen Farbfilter. „Sortieren“ ändert die Reihenfolge. Private Notizen erscheinen nie in Suche oder Tags.\n\n• Editor: Der Text wird beim Tippen automatisch gespeichert. Die Leiste bietet Rückgängig/Wiederholen, Checklistenpunkt, Spracheingabe, Datum und Uhrzeit, Suchen und ersetzen, Erinnerung und Sperren. Unter „Optionen“ finden Sie unter anderem Anheften, Farbmarkierung, Text kopieren, Zeichenstatistik, Als .txt exportieren und Teilen.\n\n• Checklisten &amp; Links: Zeilen mit [ ] oder [x] am Anfang sind Aufgaben, Enter setzt die Liste fort. In der Ansicht können Sie Kästchen abhaken und Links, Telefonnummern und E-Mails öffnen. Langes Drücken auf einen Link kopiert ihn; beliebigen Text können Sie markieren und kopieren.\n\n• Erinnerungen: einmalig oder täglich, wöchentlich, monatlich bzw. jährlich. Wiederholungen zählen ab dem ersten Datum, eine Erinnerung zum 31. kommt in kürzeren Monaten also am letzten Tag. Erlauben Sie ab Android 12 „Wecker und Erinnerungen“, damit sie pünktlich eintreffen.\n\n• Papierkorb: Gelöschte Notizen bleiben dort 30 Tage und lassen sich wiederherstellen.\n\n• Private Notizen &amp; App-Sperre: „Sperren“ verschlüsselt eine Notiz mit einem Schlüssel, der dieses Gerät nie verlässt (Android Keystore); zum Öffnen brauchen Sie Fingerabdruck, Displaysperre oder App-PIN. „App beim Öffnen sperren“ schützt die ganze App, mit einer Verzögerung der Autosperre; „Jetzt sperren“ finden Sie unter „Optionen“. Bei aktiver Sperre zeigen Widget und Benachrichtigungen keinen Notiztext. Nach 5 falschen PINs gilt eine wachsende Wartezeit. Die Sperre schützt die Bildschirme der App, die Verschlüsselung schützt private Notizen, falls die Datenbankdatei kopiert wird.\n\n• Was Sie nicht speichern sollten: Seed-Phrasen von Krypto-Wallets und Passwörter wichtiger Konten. Private Notizen schützen vor einer kopierten Datenbankdatei, nicht vor jemandem mit Ihrem entsperrten Telefon. Bewahren Sie Passwörter in einem Passwortmanager auf (zum Beispiel KeePassDX oder Bitwarden) und Seed-Phrasen offline auf Papier. Wenn Sie eine private Notiz kopieren, versucht W3ir, die Zwischenablage nach einer Minute zu leeren.\n\n• Sicherungen: Die App arbeitet ohne Internet und die Android-Cloudsicherung ist deaktiviert – sichern Sie also selbst. Am besten eignet sich eine verschlüsselte .w3ir-Sicherung mit Passwort, manuell oder automatisch in einen Ordner Ihrer Wahl (nur die neuesten Kopien bleiben erhalten). Notieren Sie das Passwort: Ohne es lässt sich keine Sicherung wiederherstellen. ZIP- und JSON-Exporte sind nicht verschlüsselt und enthalten private Notizen nur, wenn Sie das ausdrücklich wählen.\n\n• Wiederherstellen: „Aus JSON / ZIP importieren“ öffnet auch .w3ir-Dateien; bereits vorhandene Notizen werden übersprungen. Schlägt eine Auto-Sicherung fehl, erscheint in der Liste ein Hinweis mit dem Grund – tippen Sie darauf, um die Einstellungen zu öffnen.\n\n• Außerdem: Das Widget auf dem Startbildschirm zeigt eine gewählte Notiz oder erstellt eine neue; langes Drücken auf das App-Symbol bietet „Neue Notiz“ und „Notiz diktieren“; teilen Sie Text aus anderen Apps mit W3ir oder öffnen Sie .txt-Dateien damit. Design, Schrift, Textgröße, Softkeys und Sprache finden Sie in den Einstellungen.</string>
+    <string-array name="color_labels">
+        <item>Keine Markierung</item>
+        <item>Blau</item>
+        <item>Grün</item>
+        <item>Bernstein</item>
+        <item>Rot</item>
+        <item>Lila</item>
+    </string-array>
+    <string-array name="reminder_repeat_labels">
+        <item>Einmalig</item>
+        <item>Täglich</item>
+        <item>Wöchentlich</item>
+        <item>Monatlich</item>
+        <item>Jährlich</item>
+    </string-array>
+    <plurals name="chars_count">
+        <item quantity="one">%d Zeichen</item>
+        <item quantity="other">%d Zeichen</item>
+    </plurals>
+    <plurals name="words_count">
+        <item quantity="one">%d Wort</item>
+        <item quantity="other">%d Wörter</item>
+    </plurals>
+    <plurals name="export_encrypted_done">
+        <item quantity="one">%d Notiz verschlüsselt</item>
+        <item quantity="other">%d Notizen verschlüsselt</item>
+    </plurals>
+    <plurals name="export_skipped_locked">
+        <item quantity="one">Hinweis: %d private Notiz konnte nicht entschlüsselt werden und wurde übersprungen</item>
+        <item quantity="other">Hinweis: %d private Notizen konnten nicht entschlüsselt werden und wurden übersprungen</item>
+    </plurals>
+</resources>

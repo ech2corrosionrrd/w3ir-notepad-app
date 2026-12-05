@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dialogs, date/time pickers and system widgets follow the APP theme, not the system
+         day/night mode: light themes derive from Light, AMOLED from the dark base.
+         windowDisablePreview stays on: the launch preview would always use the manifest theme
+         (Classic), so LCD and AMOLED users would see a wrong-colour flash on every cold start. -->
+    <style name="Theme.W3ir.BaseLight" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="Theme.W3ir.BaseDark" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- 1. Classic light theme (retro feature-phone) -->
+    <style name="Theme.W3ir.Classic" parent="Theme.W3ir.BaseLight">
+        <item name="colorPrimary">@color/classic_header_bg</item>
+        <item name="colorPrimaryDark">@color/classic_header_bg</item>
+        <item name="colorAccent">@color/classic_accent</item>
+        <item name="android:statusBarColor">@color/classic_header_bg</item>
+        <item name="android:navigationBarColor">@color/classic_softkey_bg</item>
+        <item name="android:windowBackground">@color/classic_bg</item>
+
+        <item name="w3irBg">@color/classic_bg</item>
+        <item name="w3irSurface">@color/classic_surface</item>
+        <item name="w3irHeaderBg">@color/classic_header_bg</item>
+        <item name="w3irHeaderText">@color/classic_header_text</item>
+        <item name="w3irTextPrimary">@color/classic_text_primary</item>
+        <item name="w3irTextSecondary">@color/classic_text_secondary</item>
+        <item name="w3irDivider">@color/classic_divider</item>
+        <item name="w3irAccent">@color/classic_accent</item>
+        <item name="w3irSoftKeyBg">@color/classic_softkey_bg</item>
+        <item name="w3irSoftKeyText">@color/classic_softkey_text</item>
+        <item name="w3irHighlightBg">@color/classic_highlight_bg</item>
+        <item name="w3irHighlightText">@color/classic_highlight_text</item>
+        <item name="w3irChipBg">@color/classic_chip_bg</item>
+        <item name="w3irChipSelectedBg">@color/classic_chip_sel_bg</item>
+        <item name="w3irChipSelectedText">@color/classic_chip_sel_text</item>
+    </style>
+
+    <!-- 2. Monochrome LCD theme -->
+    <style name="Theme.W3ir.Lcd" parent="Theme.W3ir.BaseLight">
+        <item name="colorPrimary">@color/lcd_header_bg</item>
+        <item name="colorPrimaryDark">@color/lcd_header_bg</item>
+        <item name="colorAccent">@color/lcd_accent</item>
+        <item name="android:statusBarColor">@color/lcd_header_bg</item>
+        <item name="android:navigationBarColor">@color/lcd_softkey_bg</item>
+        <item name="android:windowBackground">@color/lcd_bg</item>
+
+        <item name="w3irBg">@color/lcd_bg</item>
+        <item name="w3irSurface">@color/lcd_surface</item>
+        <item name="w3irHeaderBg">@color/lcd_header_bg</item>
+        <item name="w3irHeaderText">@color/lcd_header_text</item>
+        <item name="w3irTextPrimary">@color/lcd_text_primary</item>
+        <item name="w3irTextSecondary">@color/lcd_text_secondary</item>
+        <item name="w3irDivider">@color/lcd_divider</item>
+        <item name="w3irAccent">@color/lcd_accent</item>
+        <item name="w3irSoftKeyBg">@color/lcd_softkey_bg</item>
+        <item name="w3irSoftKeyText">@color/lcd_softkey_text</item>
+        <item name="w3irHighlightBg">@color/lcd_highlight_bg</item>
+        <item name="w3irHighlightText">@color/lcd_highlight_text</item>
+        <item name="w3irChipBg">@color/lcd_chip_bg</item>
+        <item name="w3irChipSelectedBg">@color/lcd_chip_sel_bg</item>
+        <item name="w3irChipSelectedText">@color/lcd_chip_sel_text</item>
+    </style>
+
+    <!-- 3. Modern Dark AMOLED Black Theme -->
+    <style name="Theme.W3ir.Amoled" parent="Theme.W3ir.BaseDark">
+        <item name="colorPrimary">@color/amoled_header_bg</item>
+        <item name="colorPrimaryDark">@color/amoled_bg</item>
+        <item name="colorAccent">@color/amoled_accent</item>
+        <item name="android:statusBarColor">@color/amoled_bg</item>
+        <item name="android:navigationBarColor">@color/amoled_bg</item>
+        <item name="android:windowBackground">@color/amoled_bg</item>
+
+        <item name="w3irBg">@color/amoled_bg</item>
+        <item name="w3irSurface">@color/amoled_surface</item>
+        <item name="w3irHeaderBg">@color/amoled_header_bg</item>
+        <item name="w3irHeaderText">@color/amoled_header_text</item>
+        <item name="w3irTextPrimary">@color/amoled_text_primary</item>
+        <item name="w3irTextSecondary">@color/amoled_text_secondary</item>
+        <item name="w3irDivider">@color/amoled_divider</item>
+        <item name="w3irAccent">@color/amoled_accent</item>
+        <item name="w3irSoftKeyBg">@color/amoled_softkey_bg</item>
+        <item name="w3irSoftKeyText">@color/amoled_softkey_text</item>
+        <item name="w3irHighlightBg">@color/amoled_highlight_bg</item>
+        <item name="w3irHighlightText">@color/amoled_highlight_text</item>
+        <item name="w3irChipBg">@color/amoled_chip_bg</item>
+        <item name="w3irChipSelectedBg">@color/amoled_chip_sel_bg</item>
+        <item name="w3irChipSelectedText">@color/amoled_chip_sel_text</item>
+    </style>
+</resources>

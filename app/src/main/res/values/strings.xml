@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every locale must have exactly the same keys and format arguments (LocalizationResourcesTest). -->
+<resources>
+    <string name="app_name">W3ir Notepad</string>
+    <string name="soft_options">Options</string>
+    <string name="soft_new">New</string>
+    <string name="soft_edit">Edit</string>
+    <string name="soft_view">View</string>
+    <string name="soft_back">Back</string>
+    <string name="soft_exit">Exit</string>
+    <string name="soft_restore">Restore</string>
+    <string name="soft_empty_trash">Empty</string>
+    <string name="search_hint">Search notes or #tags…</string>
+    <string name="empty_notes">No notes yet.\nTap “New” to create the first one.</string>
+    <string name="empty_search">Nothing found.</string>
+    <string name="empty_note_title">(Empty note)</string>
+    <string name="locked_note_preview">🔒 Private note</string>
+    <string name="tag_all">All</string>
+    <string name="action_new_note">New note</string>
+    <string name="action_voice_note">Dictate note</string>
+    <string name="action_import_txt">Import .txt</string>
+    <string name="action_export_txt">Export to .txt</string>
+    <string name="action_share">Share</string>
+    <string name="action_copy_text">Copy text</string>
+    <string name="action_paste_new">New note from clipboard</string>
+    <string name="clipboard_copied">Copied</string>
+    <string name="clipboard_empty">Clipboard is empty</string>
+    <string name="action_open_link">Open</string>
+    <string name="action_copy_link">Copy</string>
+    <string name="open_link_failed">No app can open this link</string>
+    <string name="action_delete">Move to trash</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="action_lock">Lock</string>
+    <string name="action_unlock">Remove lock</string>
+    <string name="action_color">Color label</string>
+    <string name="action_stats">Character statistics</string>
+    <string name="action_trash">Trash</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_backup_zip">Back up all to ZIP (.txt)</string>
+    <string name="action_backup_json">Back up all to JSON</string>
+    <string name="action_restore_backup">Import from JSON / ZIP</string>
+    <string name="editor_hint">Start typing…\nAdd #tags for quick filtering.</string>
+    <string name="saved_status">Saved</string>
+    <string name="saving_status">Saving…</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="trash_title">Trash</string>
+    <string name="trash_info">Deleted notes are kept for 30 days and then removed automatically.</string>
+    <string name="trash_empty_state">Trash is empty.</string>
+    <string name="trash_delete_forever">Delete forever</string>
+    <string name="trash_confirm_empty">Permanently empty the whole trash?</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Follow system (Classic / AMOLED)</string>
+    <string name="theme_classic">Classic light</string>
+    <string name="theme_lcd">Monochrome LCD (retro)</string>
+    <string name="theme_amoled">Modern dark (AMOLED black)</string>
+    <string name="settings_font">Font</string>
+    <string name="font_pixel">Retro pixel</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="font_system">Modern system</string>
+    <string name="settings_font_size">Font size</string>
+    <string name="settings_softkeys">Show bottom soft-key bar</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_app_lock">Lock app on launch</string>
+    <string name="settings_set_pin">Set / change PIN</string>
+    <string name="settings_backup">Backup (no cloud)</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="auth_title">Verify it’s you</string>
+    <string name="auth_subtitle">Use biometrics or your PIN</string>
+    <string name="auth_pin_title">Enter PIN</string>
+    <string name="auth_pin_wrong">Wrong PIN</string>
+    <string name="auth_pin_saved">PIN saved</string>
+    <string name="auth_pin_too_short">The PIN must have at least 4 digits</string>
+    <string name="widget_name">W3ir note</string>
+    <string name="widget_config_title">Choose a note for the widget</string>
+    <string name="widget_empty">Tap to open W3ir Notepad</string>
+    <string name="reminder_channel_name">Note reminders</string>
+    <string name="reminder_channel_desc">Local reminders for W3ir Notepad notes</string>
+    <string name="reminder_notification_title">Reminder · W3ir Notepad</string>
+    <string name="action_reminder">Reminder</string>
+    <string name="reminder_set">Reminder set</string>
+    <string name="reminder_cleared">Reminder cancelled</string>
+    <string name="reminder_past_error">Pick a time in the future</string>
+    <string name="action_find_replace">Find and replace</string>
+    <string name="action_sort">Sort</string>
+    <string name="sort_updated">By date modified</string>
+    <string name="sort_created">By date created</string>
+    <string name="sort_title">Alphabetical (A–Z)</string>
+    <string name="sort_length">By text length</string>
+    <string name="voice_not_available">Voice input is not available on this device</string>
+    <string name="voice_prompt">Dictate your text…</string>
+    <string name="find_hint">Find…</string>
+    <string name="replace_hint">Replace with…</string>
+    <string name="undo_delete_banner">Moved to trash</string>
+    <string name="undo_action">UNDO</string>
+    <string name="mode_view_badge">VIEW</string>
+    <string name="mode_edit_badge">EDIT</string>
+    <string name="counter_format">%1$s · %2$s</string>
+    <string name="find_count">%1$d/%2$d</string>
+    <string name="replaced_count">Replaced: %d</string>
+    <string name="draft_discarded">Draft discarded</string>
+    <string name="note_open_failed">Could not decrypt the note</string>
+    <string name="note_locked_toast">Note locked and encrypted</string>
+    <string name="note_unlocked_toast">Lock removed</string>
+    <string name="lock_requires_auth">First set a PIN in Settings or a device screen lock</string>
+    <string name="notif_permission_denied">Notification permission not granted</string>
+    <string name="notif_permission_settings_message">Without notifications, reminders cannot appear. Allow notifications for W3ir in system settings.</string>
+    <string name="reminder_banner">⏰ %s</string>
+    <string name="reminder_needs_text">Type some text first</string>
+    <string name="stats_chars">Characters (with spaces): %d</string>
+    <string name="stats_chars_no_spaces">Characters (no spaces): %d</string>
+    <string name="stats_words">Words: %d</string>
+    <string name="stats_lines">Lines: %d</string>
+    <string name="stats_tags">Tags: %s</string>
+    <string name="pinned_toast">Pinned</string>
+    <string name="unpinned_toast">Unpinned</string>
+    <string name="export_txt_done">Saved as .txt</string>
+    <string name="export_failed">Export failed</string>
+    <string name="export_zip_done">Notes exported to ZIP: %d. The file is not encrypted — keep it somewhere safe.</string>
+    <string name="export_zip_failed">ZIP export failed</string>
+    <string name="export_json_done">Notes exported to JSON: %d. The file is not encrypted — keep it somewhere safe.</string>
+    <string name="export_json_failed">JSON export failed</string>
+    <string name="import_txt_done">.txt imported</string>
+    <string name="import_txt_failed">Could not import the file</string>
+    <string name="import_txt_duplicate">This text is already in your notes</string>
+    <string name="import_too_large">File is too large (max %d MB)</string>
+    <string name="import_backup_done">Notes imported: %1$d · duplicates skipped: %2$d</string>
+    <string name="import_backup_failed">Could not import the backup</string>
+    <string name="settings_font_size_value">Font size: %dsp</string>
+    <string name="trash_emptied">Trash emptied</string>
+    <string name="trash_restored">Note restored</string>
+    <string name="trash_confirm_delete_one">Delete this note forever? It cannot be restored.</string>
+    <string name="trash_days_left">Days left: %d</string>
+    <string name="widget_locked_body">Tap to open</string>
+    <string name="auth_subtitle_export">The export contains private notes in plain text</string>
+    <string name="auth_pin_hint">PIN</string>
+    <string name="auth_pin_set_hint">4+ digits (empty — remove)</string>
+    <string name="auth_pin_wrong_left">Wrong PIN. Attempts left: %d</string>
+    <string name="auth_pin_lockout">Too many failed attempts. Try again in %d s</string>
+    <string name="auth_pin_removed">PIN removed</string>
+    <string name="auth_pin_remove_refused">Can’t remove the PIN: there are locked notes or the app lock is on, and no device screen lock is set up</string>
+    <string name="reminder_repeat_title">Repeat</string>
+    <string name="reminder_banner_repeat">⏰ %1$s · %2$s</string>
+    <string name="exact_alarm_title">Reminders on time</string>
+    <string name="exact_alarm_message">Android currently allows this app only approximate alarms, so a reminder can arrive several minutes late. Allow “Alarms &amp; reminders” to get it exactly on time.</string>
+    <string name="exact_alarm_open">Allow</string>
+    <string name="exact_alarm_later">Not now</string>
+    <string name="miui_autostart_title">Reminders after a restart</string>
+    <string name="miui_autostart_message">Xiaomi, Redmi and POCO phones block Autostart for new apps. Without it, reminders return after a phone restart only once you open W3ir. Turn on Autostart for W3ir.</string>
+    <string name="save_failed_status">Not saved</string>
+    <string name="save_failed_toast">Could not save the note. The text is kept on screen — free up storage and try editing again.</string>
+    <string name="settings_prefer_app_pin">Ask for the app PIN instead of the device lock</string>
+    <string name="auth_pin_confirm_title">Repeat the PIN</string>
+    <string name="auth_pin_mismatch">The PINs do not match. The PIN was not changed.</string>
+    <string name="replace_one">Repl.</string>
+    <string name="replace_all">All</string>
+    <string name="action_checklist">Checklist item</string>
+    <string name="action_voice">Voice input</string>
+    <string name="action_timestamp">Insert date and time</string>
+    <string name="reminder_cleared_action">Cancel reminder</string>
+    <string name="find_prev">Previous match</string>
+    <string name="find_next">Next match</string>
+    <string name="close">Close</string>
+    <string name="clear_search">Clear search</string>
+    <string name="settings_help">Help</string>
+    <string name="action_help">Quick guide</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_font_license">Font license (Pixelify Sans, OFL 1.1)</string>
+    <string name="about_other_apps">Other apps by the author</string>
+    <string name="about_app_bookvoices">BookVoices: offline player for your audiobooks</string>
+    <string name="action_backup_encrypted">Encrypted backup (password)</string>
+    <string name="backup_password_title">Backup password</string>
+    <string name="backup_password_confirm_title">Repeat backup password</string>
+    <string name="backup_password_hint">Password</string>
+    <string name="backup_password_too_short">Password must be at least 10 characters</string>
+    <string name="backup_password_hint_new">At least 10 characters, ideally a phrase of several words</string>
+    <string name="export_private_title">Private notes</string>
+    <string name="export_private_message">ZIP and JSON are not encrypted. Leave private notes out, or include them as plain text? To move private notes safely, use the encrypted .w3ir backup.</string>
+    <string name="export_private_skip">Leave out</string>
+    <string name="export_private_include">Include as plain text</string>
+    <string name="export_private_excluded">Private notes left out: %d</string>
+    <string name="backup_password_mismatch">Passwords do not match</string>
+    <string name="busy_encrypting">Encrypting…</string>
+    <string name="busy_decrypting">Decrypting…</string>
+    <string name="busy_importing">Importing…</string>
+    <string name="export_encrypted_failed">Encrypted export failed</string>
+    <string name="import_password_title">Enter backup password</string>
+    <string name="import_wrong_password">Wrong backup password</string>
+    <string name="import_locked_no_auth">Private notes were imported, but no PIN or screen lock is set up yet</string>
+    <string name="action_lock_now">Lock now</string>
+    <string name="settings_app_lock_timeout">Auto-lock delay</string>
+    <string name="settings_app_lock_timeout_value">Auto-lock: %s</string>
+    <string name="widget_quick_create_option">+ Quick-create widget (no pinned note)</string>
+    <string name="action_select">Select multiple</string>
+    <string name="action_select_all">Select all</string>
+    <string name="selection_count">Selected: %d</string>
+    <string name="batch_deleted_toast">Moved to trash: %d</string>
+    <string name="settings_auto_backup">Automatic encrypted backup (.w3ir)</string>
+    <string name="settings_auto_backup_keep">Auto-backup copies to keep</string>
+    <string name="settings_auto_backup_keep_value">Keep last copies: %d</string>
+    <string name="action_auto_backup_now">Run auto-backup now</string>
+    <string name="action_check_backup_password">Check backup password</string>
+    <string name="backup_password_check_ok">Correct: this is the auto-backup password.</string>
+    <string name="backup_password_check_wrong">Does not match the auto-backup password. If it is lost, turn auto-backup off and on to set a new one (older copies keep the old password).</string>
+    <string name="auto_backup_status">%1$s · %2$s</string>
+    <string name="auto_backup_failed">Auto-backup failed</string>
+    <string name="auto_backup_error_status">Last auto-backup failed: %s</string>
+    <string name="backup_password_warning">Write down this password — without it, encrypted backups cannot be restored.</string>
+    <string name="auto_backup_err_no_access">no access to the backup folder. Choose the folder again (turn auto-backup off and on).</string>
+    <string name="auto_backup_err_no_space">not enough storage space.</string>
+    <string name="auto_backup_err_password">the saved password can no longer be read. Turn auto-backup off and on again.</string>
+    <string name="auto_backup_err_locked_notes">some private notes could not be decrypted; older backups were kept untouched.</string>
+    <string name="auto_backup_err_other">unexpected error. Try again in Settings.</string>
+    <string name="auto_backup_banner">⚠ %s Tap to open Settings.</string>
+    <string-array name="app_lock_timeout_labels">
+        <item>Immediately</item>
+        <item>30 sec</item>
+        <item>1 min</item>
+        <item>5 min</item>
+    </string-array>
+    <string name="help_content" formatted="false">• List: the first line of a note is its title. Swipe right to pin, swipe left to move to Trash (tap UNDO within a few seconds to bring it back). Long-press a note for its menu: Share, Copy text, Export to .txt, Color label, Lock, Select multiple.\n\n• Several notes at once: after Select multiple, tap notes to pick them, then pin, color or delete them together. A batch delete can be undone too.\n\n• Search &amp; filters: the search bar at the bottom looks through text and tags. Write #word in a note to get a tag filter; color labels add a color filter. Sort changes the order. Private notes never appear in search or tags.\n\n• Editor: text is saved automatically while you type. The toolbar has undo/redo, checklist item, voice input, date and time, Find and replace, reminder and lock. Options holds Pin, Color label, Copy text, Character statistics, Export to .txt, Share and Move to trash.\n\n• Checklists &amp; links: lines starting with [ ] or [x] are tasks, and Enter continues the list. In View mode you can tick boxes and open links, phone numbers and emails. Long-press a link to copy it, or select any text to copy a fragment.\n\n• Reminders: one-off, or every day, week, month or year. Repeats count from the first date, so a reminder set for the 31st fires on the last day of shorter months. On Android 12+ allow “Alarms &amp; reminders” so reminders arrive on time.\n\n• Trash: deleted notes stay there for 30 days and can be restored.\n\n• Private notes &amp; app lock: Lock encrypts a note with a key that never leaves this device (Android Keystore); opening it needs your fingerprint, screen lock or app PIN. Lock app on launch protects the whole app, with an Auto-lock delay; Lock now is in Options. While the lock is on, the widget and notifications hide note text. After 5 wrong PINs a growing delay applies. The lock guards the app screens; encryption guards private notes if the database file is copied.\n\n• What not to store: seed phrases of crypto wallets and passwords to important accounts. Private notes protect against a copied database file, not against someone who has your unlocked phone. Keep passwords in a password manager (for example KeePassDX or Bitwarden) and seed phrases offline on paper. If you copy a private note, W3ir tries to clear the clipboard after a minute.\n\n• Backups: the app works without internet and Android cloud backup is turned off, so make your own backups. The best choice is an encrypted .w3ir backup with a password, made by hand or automatically into a folder you choose (only the latest copies are kept). Write the password down: without it a backup cannot be restored. ZIP and JSON exports are not encrypted and leave out private notes unless you choose to include them.\n\n• Restore: Import from JSON / ZIP also opens .w3ir files; notes that already exist are skipped. If an auto-backup fails, a banner with the reason appears in the list: tap it to open Settings.\n\n• More: the home-screen widget shows a chosen note or creates a new one; long-press the app icon for New note or Dictate note; share text from other apps to W3ir or open .txt files with it. Theme, font, text size, soft keys and language are in Settings.</string>
+    <string-array name="color_labels">
+        <item>No label</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Amber</item>
+        <item>Red</item>
+        <item>Purple</item>
+    </string-array>
+    <string-array name="reminder_repeat_labels">
+        <item>Once</item>
+        <item>Daily</item>
+        <item>Weekly</item>
+        <item>Monthly</item>
+        <item>Yearly</item>
+    </string-array>
+    <plurals name="chars_count">
+        <item quantity="one">%d char</item>
+        <item quantity="other">%d chars</item>
+    </plurals>
+    <plurals name="words_count">
+        <item quantity="one">%d word</item>
+        <item quantity="other">%d words</item>
+    </plurals>
+    <plurals name="export_encrypted_done">
+        <item quantity="one">Encrypted %d note</item>
+        <item quantity="other">Encrypted %d notes</item>
+    </plurals>
+    <plurals name="export_skipped_locked">
+        <item quantity="one">Warning: %d private note could not be decrypted and was skipped</item>
+        <item quantity="other">Warning: %d private notes could not be decrypted and were skipped</item>
+    </plurals>
+</resources>

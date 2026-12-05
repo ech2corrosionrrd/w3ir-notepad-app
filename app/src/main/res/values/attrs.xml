@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="w3irBg" format="color" />
+    <attr name="w3irSurface" format="color" />
+    <attr name="w3irHeaderBg" format="color" />
+    <attr name="w3irHeaderText" format="color" />
+    <attr name="w3irTextPrimary" format="color" />
+    <attr name="w3irTextSecondary" format="color" />
+    <attr name="w3irDivider" format="color" />
+    <attr name="w3irAccent" format="color" />
+    <attr name="w3irSoftKeyBg" format="color" />
+    <attr name="w3irSoftKeyText" format="color" />
+    <attr name="w3irHighlightBg" format="color" />
+    <attr name="w3irHighlightText" format="color" />
+    <attr name="w3irChipBg" format="color" />
+    <attr name="w3irChipSelectedBg" format="color" />
+    <attr name="w3irChipSelectedText" format="color" />
+</resources>

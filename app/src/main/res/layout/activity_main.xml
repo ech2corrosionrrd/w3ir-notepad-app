@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/w3irBg"
+    android:orientation="vertical">
+
+    <!-- Retro top header bar -->
+    <LinearLayout
+        android:id="@+id/headerBar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/w3irHeaderBg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <TextView
+            android:id="@+id/tvHeaderTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="?attr/w3irHeaderText"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvNoteCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:text="0"
+            android:textColor="?attr/w3irHeaderText"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/btnHeaderSort"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_sort"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_sort"
+            app:tint="?attr/w3irHeaderText" />
+
+        <ImageButton
+            android:id="@+id/btnHeaderTrash"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_trash"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/w3irHeaderText" />
+
+        <ImageButton
+            android:id="@+id/btnHeaderSettings"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_settings"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_settings"
+            app:tint="?attr/w3irHeaderText" />
+
+        <ImageButton
+            android:id="@+id/btnHeaderNew"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_new_note"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_add"
+            app:tint="?attr/w3irHeaderText"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btnHeaderMenu"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/soft_options"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_more_vert"
+            app:tint="?attr/w3irHeaderText"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Multi-select batch action bar -->
+    <LinearLayout
+        android:id="@+id/selectionBar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="?attr/w3irChipSelectedBg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvSelectionCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/w3irChipSelectedText"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnSelectAll"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_select_all"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_checklist"
+            app:tint="?attr/w3irChipSelectedText" />
+
+        <ImageButton
+            android:id="@+id/btnBatchPin"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_pin"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_pin"
+            app:tint="?attr/w3irChipSelectedText" />
+
+        <ImageButton
+            android:id="@+id/btnBatchColor"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_color"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_palette"
+            app:tint="?attr/w3irChipSelectedText" />
+
+        <ImageButton
+            android:id="@+id/btnBatchDelete"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_delete"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/w3irChipSelectedText" />
+
+        <ImageButton
+            android:id="@+id/btnCancelSelection"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:tint="?attr/w3irChipSelectedText" />
+    </LinearLayout>
+
+    <!-- Horizontal Tag Filter Strip (visible when tags exist) -->
+    <HorizontalScrollView
+        android:id="@+id/tagScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/w3irSurface"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/tagContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp" />
+    </HorizontalScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/w3irDivider" />
+
+    <!-- Notes List / Empty State -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvNotes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:scrollbars="vertical" />
+
+        <TextView
+            android:id="@+id/tvEmptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="@string/empty_notes"
+            android:textColor="?attr/w3irTextSecondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Auto-backup problem banner: tap opens Settings -->
+    <TextView
+        android:id="@+id/autoBackupBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="40dp"
+        android:background="?attr/w3irHeaderBg"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:textColor="?attr/w3irHeaderText"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- Undo Delete Inline Banner -->
+    <LinearLayout
+        android:id="@+id/undoDeleteBanner"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="?attr/w3irHeaderBg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/undo_delete_banner"
+            android:textColor="?attr/w3irHeaderText"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnUndoDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="@string/undo_action"
+            android:textColor="?attr/w3irHeaderText"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- One-Handed Bottom Search Bar -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/w3irDivider" />
+
+    <LinearLayout
+        android:id="@+id/bottomSearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:background="?attr/w3irSurface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <EditText
+            android:id="@+id/etSearch"
+            android:importantForAutofill="no"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="?attr/w3irTextPrimary"
+            android:textColorHint="?attr/w3irTextSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnClearSearch"
+            android:contentDescription="@string/clear_search"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="?attr/w3irTextSecondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Retro 3-soft-key bar -->
+    <View
+        android:id="@+id/softKeyDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/w3irDivider" />
+
+    <LinearLayout
+        android:id="@+id/softKeyBar"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="?attr/w3irSoftKeyBg"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnSoftLeft"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical|start"
+            android:paddingHorizontal="14dp"
+            android:text="@string/soft_options"
+            android:textColor="?attr/w3irSoftKeyText"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnSoftCenter"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/soft_new"
+            android:textColor="?attr/w3irSoftKeyText"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnSoftRight"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical|end"
+            android:paddingHorizontal="14dp"
+            android:text="@string/soft_exit"
+            android:textColor="?attr/w3irSoftKeyText"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

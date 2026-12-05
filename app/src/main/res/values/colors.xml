@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Classic light (retro feature-phone) -->
+    <color name="classic_bg">#F4F6F9</color>
+    <color name="classic_surface">#FFFFFF</color>
+    <color name="classic_header_bg">#124191</color>
+    <color name="classic_header_text">#FFFFFF</color>
+    <color name="classic_text_primary">#111827</color>
+    <color name="classic_text_secondary">#5B6779</color>
+    <color name="classic_divider">#CBD5E1</color>
+    <color name="classic_accent">#124191</color>
+    <color name="classic_softkey_bg">#E2E8F0</color>
+    <color name="classic_softkey_text">#124191</color>
+    <color name="classic_highlight_bg">#FFE066</color>
+    <color name="classic_highlight_text">#111827</color>
+    <color name="classic_chip_bg">#E5ECF6</color>
+    <color name="classic_chip_sel_bg">#124191</color>
+    <color name="classic_chip_sel_text">#FFFFFF</color>
+
+    <!-- Monochrome LCD -->
+    <color name="lcd_bg">#9DB784</color>
+    <color name="lcd_surface">#A6C08D</color>
+    <color name="lcd_header_bg">#7B9663</color>
+    <color name="lcd_header_text">#11200B</color>
+    <color name="lcd_text_primary">#14240E</color>
+    <color name="lcd_text_secondary">#2F4724</color>
+    <color name="lcd_divider">#5D7648</color>
+    <color name="lcd_accent">#14240E</color>
+    <color name="lcd_softkey_bg">#8AA572</color>
+    <color name="lcd_softkey_text">#11200B</color>
+    <color name="lcd_highlight_bg">#14240E</color>
+    <color name="lcd_highlight_text">#A6C08D</color>
+    <color name="lcd_chip_bg">#8AA572</color>
+    <color name="lcd_chip_sel_bg">#14240E</color>
+    <color name="lcd_chip_sel_text">#A6C08D</color>
+
+    <!-- Modern Dark AMOLED Black -->
+    <color name="amoled_bg">#000000</color>
+    <color name="amoled_surface">#0C0E12</color>
+    <color name="amoled_header_bg">#0F141C</color>
+    <color name="amoled_header_text">#E6EDF3</color>
+    <color name="amoled_text_primary">#E6EDF3</color>
+    <color name="amoled_text_secondary">#8B949E</color>
+    <color name="amoled_divider">#1F2630</color>
+    <color name="amoled_accent">#4DA3FF</color>
+    <color name="amoled_softkey_bg">#0D1117</color>
+    <color name="amoled_softkey_text">#4DA3FF</color>
+    <color name="amoled_highlight_bg">#2E5B9A</color>
+    <color name="amoled_highlight_text">#FFFFFF</color>
+    <color name="amoled_chip_bg">#161B22</color>
+    <color name="amoled_chip_sel_bg">#4DA3FF</color>
+    <color name="amoled_chip_sel_text">#000000</color>
+
+    <!-- Note label colors (subtle markers) -->
+    <color name="label_none">#00000000</color>
+    <color name="label_blue">#2563EB</color>
+    <color name="label_green">#16A34A</color>
+    <color name="label_amber">#D97706</color>
+    <color name="label_red">#DC2626</color>
+    <color name="label_purple">#7C3AED</color>
+</resources>

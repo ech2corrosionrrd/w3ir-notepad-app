@@ -1,0 +1,6 @@
+Primeira versão no Google Play.
+• Notas em texto puro com salvamento automático, listas, tags e marcadores de cor
+• Notas privadas criptografadas, bloqueio por digital ou PIN
+• Backups criptografados .w3ir e backup automático na sua pasta
+• Lembretes únicos e recorrentes
+• Temas retrô, fonte pixel, widget, 7 idiomas

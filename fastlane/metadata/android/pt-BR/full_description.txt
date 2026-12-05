@@ -1,0 +1,52 @@
+Bloco de notas W3ir é um bloco de notas rápido e tranquilo inspirado nos celulares clássicos de teclas dos anos 2000. Ele abre direto na sua lista de notas, guarda tudo como texto puro e funciona totalmente offline.
+
+SEM INTERNET, SEM ANÚNCIOS, SEM RASTREAMENTO
+O app nem tem permissão de internet. Sem conta, sem anúncios, sem análises. Suas notas ficam no seu celular.
+
+ESCREVA SEM ATRITO
+• Início instantâneo, sem tela de abertura
+• A primeira linha vira o título, sem campo separado
+• Salvamento automático enquanto você digita, Desfazer/Refazer, localizar e substituir
+• Contador de caracteres e palavras, inserir data e hora
+• Listas de verificação [ ] / [x] que continuam com Enter
+• Ditado em texto sem permissão de microfone
+• Colar sempre como texto puro
+
+ORGANIZE COM SIMPLICIDADE
+• Fixe notas importantes no topo
+• #tags e marcadores de cor com filtro
+• Busca instantânea com destaque dos resultados
+• Seleção múltipla: fixe, marque com cor ou exclua várias notas de uma vez, com Desfazer
+• A lixeira guarda o que foi excluído por 30 dias
+
+PROTEJA O QUE IMPORTA
+• Notas privadas criptografadas com AES-256-GCM (chave no Android Keystore)
+• Bloqueio por digital ou PIN, bloqueio automático após o tempo que você escolher
+• O texto privado nunca aparece na lista, na busca, no widget ou nas notificações
+• Capturas de tela do conteúdo protegido são bloqueadas
+
+BACKUP SEM NUVEM
+• Backup criptografado .w3ir com a sua própria senha
+• Backup criptografado automático na pasta que você escolher, mantendo as últimas 3–20 cópias
+• Exportar e importar .txt, ZIP e JSON; o formato é detectado automaticamente
+• Uma falha de backup nunca passa despercebida: o app mostra o motivo
+
+LEMBRETES
+• Únicos ou recorrentes: diários, semanais, mensais, anuais (aniversários, datas especiais)
+• O dia 31 vira o último dia dos meses curtos e 29 de fevereiro vira 28; o horário se mantém na mudança de horário de verão
+• Os lembretes voltam após reiniciar ou mudar de fuso horário
+
+VISUAL RETRÔ
+• Temas: Clássico claro, LCD monocromático (tela verde-acinzentada), AMOLED Black ou como o sistema
+• Fontes: pixel retrô, monoespaçada ou do sistema
+• Teclas de função opcionais embaixo, como em um celular clássico
+• Widget na tela inicial com a nota escolhida
+
+E MAIS
+• Compartilhe texto de qualquer app direto para uma nova nota
+• Links, telefones e e-mails são clicáveis no modo Ver
+• Atalhos no ícone: Nova nota, Ditar nota
+• 7 idiomas: inglês, ucraniano, polonês, alemão, espanhol, francês, português (Brasil)
+• A Ajuda integrada explica cada recurso e como a proteção funciona
+
+Pequeno (cerca de 1,4 MB), Android 8.0 ou superior.

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every locale must have exactly the same keys and format arguments (LocalizationResourcesTest). -->
+<resources>
+    <string name="app_name">Bloc-notes W3ir</string>
+    <string name="soft_options">Options</string>
+    <string name="soft_new">Nouvelle</string>
+    <string name="soft_edit">Modifier</string>
+    <string name="soft_view">Aperçu</string>
+    <string name="soft_back">Retour</string>
+    <string name="soft_exit">Quitter</string>
+    <string name="soft_restore">Restaurer</string>
+    <string name="soft_empty_trash">Vider</string>
+    <string name="search_hint">Rechercher des notes ou des #tags…</string>
+    <string name="empty_notes">Aucune note.\nTouchez « Nouvelle » pour créer la première.</string>
+    <string name="empty_search">Aucun résultat.</string>
+    <string name="empty_note_title">(Note vide)</string>
+    <string name="locked_note_preview">🔒 Note privée</string>
+    <string name="tag_all">Toutes</string>
+    <string name="action_new_note">Nouvelle note</string>
+    <string name="action_voice_note">Dicter une note</string>
+    <string name="action_import_txt">Importer un .txt</string>
+    <string name="action_export_txt">Exporter en .txt</string>
+    <string name="action_share">Partager</string>
+    <string name="action_copy_text">Copier le texte</string>
+    <string name="action_paste_new">Nouvelle note depuis le presse-papiers</string>
+    <string name="clipboard_copied">Copié</string>
+    <string name="clipboard_empty">Le presse-papiers est vide</string>
+    <string name="action_open_link">Ouvrir</string>
+    <string name="action_copy_link">Copier</string>
+    <string name="open_link_failed">Aucune app ne peut ouvrir ce lien</string>
+    <string name="action_delete">Mettre à la corbeille</string>
+    <string name="action_pin">Épingler</string>
+    <string name="action_unpin">Désépingler</string>
+    <string name="action_lock">Verrouiller</string>
+    <string name="action_unlock">Déverrouiller</string>
+    <string name="action_color">Étiquette de couleur</string>
+    <string name="action_stats">Statistiques des caractères</string>
+    <string name="action_trash">Corbeille</string>
+    <string name="action_settings">Paramètres</string>
+    <string name="action_backup_zip">Tout sauvegarder en ZIP (.txt)</string>
+    <string name="action_backup_json">Tout sauvegarder en JSON</string>
+    <string name="action_restore_backup">Importer depuis JSON / ZIP</string>
+    <string name="editor_hint">Commencez à écrire…\nAjoutez des #tags pour filtrer rapidement.</string>
+    <string name="saved_status">Enregistré</string>
+    <string name="saving_status">Enregistrement…</string>
+    <string name="undo">Annuler</string>
+    <string name="redo">Rétablir</string>
+    <string name="trash_title">Corbeille</string>
+    <string name="trash_info">Les notes supprimées sont conservées 30 jours, puis effacées automatiquement.</string>
+    <string name="trash_empty_state">La corbeille est vide.</string>
+    <string name="trash_delete_forever">Supprimer définitivement</string>
+    <string name="trash_confirm_empty">Vider définitivement toute la corbeille ?</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">Comme le système (Classique / AMOLED)</string>
+    <string name="theme_classic">Classique clair</string>
+    <string name="theme_lcd">LCD monochrome (rétro)</string>
+    <string name="theme_amoled">Sombre moderne (noir AMOLED)</string>
+    <string name="settings_font">Police</string>
+    <string name="font_pixel">Pixel rétro</string>
+    <string name="font_monospace">Chasse fixe</string>
+    <string name="font_system">Système moderne</string>
+    <string name="settings_font_size">Taille de police</string>
+    <string name="settings_softkeys">Afficher la barre de touches en bas</string>
+    <string name="settings_security">Sécurité</string>
+    <string name="settings_app_lock">Verrouiller l’app à l’ouverture</string>
+    <string name="settings_set_pin">Définir / modifier le code PIN</string>
+    <string name="settings_backup">Sauvegarde (sans cloud)</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_system">Langue du système</string>
+    <string name="auth_title">Confirmez votre identité</string>
+    <string name="auth_subtitle">Utilisez la biométrie ou votre code PIN</string>
+    <string name="auth_pin_title">Saisissez le code PIN</string>
+    <string name="auth_pin_wrong">Code PIN incorrect</string>
+    <string name="auth_pin_saved">Code PIN enregistré</string>
+    <string name="auth_pin_too_short">Le code PIN doit comporter au moins 4 chiffres</string>
+    <string name="widget_name">Note W3ir</string>
+    <string name="widget_config_title">Choisissez une note pour le widget</string>
+    <string name="widget_empty">Touchez pour ouvrir Bloc-notes W3ir</string>
+    <string name="reminder_channel_name">Rappels de notes</string>
+    <string name="reminder_channel_desc">Rappels locaux pour les notes de Bloc-notes W3ir</string>
+    <string name="reminder_notification_title">Rappel · Bloc-notes W3ir</string>
+    <string name="action_reminder">Rappel</string>
+    <string name="reminder_set">Rappel défini</string>
+    <string name="reminder_cleared">Rappel annulé</string>
+    <string name="reminder_past_error">Choisissez une heure future</string>
+    <string name="action_find_replace">Rechercher et remplacer</string>
+    <string name="action_sort">Trier</string>
+    <string name="sort_updated">Par date de modification</string>
+    <string name="sort_created">Par date de création</string>
+    <string name="sort_title">Alphabétique (A–Z)</string>
+    <string name="sort_length">Par longueur du texte</string>
+    <string name="voice_not_available">La saisie vocale n’est pas disponible sur cet appareil</string>
+    <string name="voice_prompt">Dictez votre texte…</string>
+    <string name="find_hint">Rechercher…</string>
+    <string name="replace_hint">Remplacer par…</string>
+    <string name="undo_delete_banner">Déplacée dans la corbeille</string>
+    <string name="undo_action">ANNULER</string>
+    <string name="mode_view_badge">APERÇU</string>
+    <string name="mode_edit_badge">ÉDITION</string>
+    <string name="counter_format">%1$s · %2$s</string>
+    <string name="find_count">%1$d/%2$d</string>
+    <string name="replaced_count">Remplacements : %d</string>
+    <string name="draft_discarded">Brouillon supprimé</string>
+    <string name="note_open_failed">Impossible de déchiffrer la note</string>
+    <string name="note_locked_toast">Note verrouillée et chiffrée</string>
+    <string name="note_unlocked_toast">Verrouillage retiré</string>
+    <string name="lock_requires_auth">Définissez d’abord un code PIN dans les paramètres ou un verrouillage d’écran</string>
+    <string name="notif_permission_denied">Autorisation de notification refusée</string>
+    <string name="notif_permission_settings_message">Sans notifications, les rappels ne peuvent pas s’afficher. Autorisez les notifications pour W3ir dans les paramètres du système.</string>
+    <string name="reminder_banner">⏰ %s</string>
+    <string name="reminder_needs_text">Saisissez d’abord du texte</string>
+    <string name="stats_chars">Caractères (espaces compris) : %d</string>
+    <string name="stats_chars_no_spaces">Caractères (sans espaces) : %d</string>
+    <string name="stats_words">Mots : %d</string>
+    <string name="stats_lines">Lignes : %d</string>
+    <string name="stats_tags">Tags : %s</string>
+    <string name="pinned_toast">Épinglée</string>
+    <string name="unpinned_toast">Désépinglée</string>
+    <string name="export_txt_done">Enregistré en .txt</string>
+    <string name="export_failed">Échec de l’export</string>
+    <string name="export_zip_done">Notes exportées en ZIP : %d. Le fichier n’est pas chiffré — conservez-le en lieu sûr.</string>
+    <string name="export_zip_failed">Échec de l’export ZIP</string>
+    <string name="export_json_done">Notes exportées en JSON : %d. Le fichier n’est pas chiffré — conservez-le en lieu sûr.</string>
+    <string name="export_json_failed">Échec de l’export JSON</string>
+    <string name="import_txt_done">.txt importé</string>
+    <string name="import_txt_failed">Impossible d’importer le fichier</string>
+    <string name="import_txt_duplicate">Ce texte figure déjà dans vos notes</string>
+    <string name="import_too_large">Fichier trop volumineux (max. %d Mo)</string>
+    <string name="import_backup_done">Notes importées : %1$d · doublons ignorés : %2$d</string>
+    <string name="import_backup_failed">Impossible d’importer la sauvegarde</string>
+    <string name="settings_font_size_value">Taille de police : %dsp</string>
+    <string name="trash_emptied">Corbeille vidée</string>
+    <string name="trash_restored">Note restaurée</string>
+    <string name="trash_confirm_delete_one">Supprimer définitivement cette note ? Elle ne pourra pas être restaurée.</string>
+    <string name="trash_days_left">Jours restants : %d</string>
+    <string name="widget_locked_body">Touchez pour ouvrir</string>
+    <string name="auth_subtitle_export">L’export contient des notes privées en clair</string>
+    <string name="auth_pin_hint">Code PIN</string>
+    <string name="auth_pin_set_hint">4 chiffres ou plus (vide = supprimer)</string>
+    <string name="auth_pin_wrong_left">Code PIN incorrect. Tentatives restantes : %d</string>
+    <string name="auth_pin_lockout">Trop de tentatives échouées. Réessayez dans %d s</string>
+    <string name="auth_pin_removed">Code PIN supprimé</string>
+    <string name="auth_pin_remove_refused">Impossible de supprimer le code PIN : des notes sont verrouillées ou le verrouillage de l’app est actif, et aucun verrouillage d’écran n’est configuré</string>
+    <string name="reminder_repeat_title">Répéter</string>
+    <string name="reminder_banner_repeat">⏰ %1$s · %2$s</string>
+    <string name="exact_alarm_title">Rappels à l’heure</string>
+    <string name="exact_alarm_message">Android n’autorise actuellement que des alarmes approximatives pour cette app : un rappel peut arriver avec quelques minutes de retard. Autorisez « Alarmes et rappels » pour le recevoir à l’heure exacte.</string>
+    <string name="exact_alarm_open">Autoriser</string>
+    <string name="exact_alarm_later">Plus tard</string>
+    <string name="miui_autostart_title">Rappels après un redémarrage</string>
+    <string name="miui_autostart_message">Les téléphones Xiaomi, Redmi et POCO bloquent le démarrage automatique des nouvelles apps. Sans lui, après un redémarrage, les rappels ne reviennent que lorsque vous ouvrez W3ir. Activez le démarrage automatique pour W3ir.</string>
+    <string name="save_failed_status">Non enregistré</string>
+    <string name="save_failed_toast">Impossible d’enregistrer la note. Le texte reste à l’écran — libérez de l’espace et modifiez-le à nouveau.</string>
+    <string name="settings_prefer_app_pin">Demander le code PIN de l’app au lieu du verrouillage de l’appareil</string>
+    <string name="auth_pin_confirm_title">Confirmez le code PIN</string>
+    <string name="auth_pin_mismatch">Les codes PIN ne correspondent pas. Le code PIN n’a pas été modifié.</string>
+    <string name="replace_one">Rempl.</string>
+    <string name="replace_all">Tout</string>
+    <string name="action_checklist">Élément de liste</string>
+    <string name="action_voice">Saisie vocale</string>
+    <string name="action_timestamp">Insérer la date et l’heure</string>
+    <string name="reminder_cleared_action">Annuler le rappel</string>
+    <string name="find_prev">Résultat précédent</string>
+    <string name="find_next">Résultat suivant</string>
+    <string name="close">Fermer</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="settings_help">Aide</string>
+    <string name="action_help">Guide rapide</string>
+    <string name="settings_about">À propos</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_font_license">Licence de la police (Pixelify Sans, OFL 1.1)</string>
+    <string name="about_other_apps">Autres apps de l’auteur</string>
+    <string name="about_app_bookvoices">BookVoices : lecteur hors ligne pour vos livres audio</string>
+    <string name="action_backup_encrypted">Sauvegarde chiffrée (mot de passe)</string>
+    <string name="backup_password_title">Mot de passe de sauvegarde</string>
+    <string name="backup_password_confirm_title">Confirmez le mot de passe</string>
+    <string name="backup_password_hint">Mot de passe</string>
+    <string name="backup_password_too_short">Le mot de passe doit contenir au moins 10 caractères</string>
+    <string name="backup_password_hint_new">Au moins 10 caractères, idéalement une phrase de plusieurs mots</string>
+    <string name="export_private_title">Notes privées</string>
+    <string name="export_private_message">Les fichiers ZIP et JSON ne sont pas chiffrés. Exclure les notes privées ou les inclure en clair ? Pour transférer des notes privées en sécurité, utilisez la sauvegarde chiffrée .w3ir.</string>
+    <string name="export_private_skip">Exclure</string>
+    <string name="export_private_include">Inclure en clair</string>
+    <string name="export_private_excluded">Notes privées exclues : %d</string>
+    <string name="backup_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="busy_encrypting">Chiffrement…</string>
+    <string name="busy_decrypting">Déchiffrement…</string>
+    <string name="busy_importing">Importation…</string>
+    <string name="export_encrypted_failed">Échec de l’export chiffré</string>
+    <string name="import_password_title">Saisissez le mot de passe</string>
+    <string name="import_wrong_password">Mot de passe incorrect</string>
+    <string name="import_locked_no_auth">Des notes privées ont été importées, mais aucun code PIN ni verrouillage d’écran n’est encore configuré</string>
+    <string name="action_lock_now">Verrouiller maintenant</string>
+    <string name="settings_app_lock_timeout">Délai de verrouillage automatique</string>
+    <string name="settings_app_lock_timeout_value">Verrouillage automatique : %s</string>
+    <string name="widget_quick_create_option">+ Widget de création rapide (sans note épinglée)</string>
+    <string name="action_select">Sélection multiple</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <string name="selection_count">Sélectionnées : %d</string>
+    <string name="batch_deleted_toast">Déplacées dans la corbeille : %d</string>
+    <string name="settings_auto_backup">Sauvegarde chiffrée automatique (.w3ir)</string>
+    <string name="settings_auto_backup_keep">Copies automatiques à conserver</string>
+    <string name="settings_auto_backup_keep_value">Conserver les dernières copies : %d</string>
+    <string name="action_auto_backup_now">Lancer la sauvegarde auto</string>
+    <string name="action_check_backup_password">Vérifier le mot de passe de sauvegarde</string>
+    <string name="backup_password_check_ok">Correct : c’est bien le mot de passe de la sauvegarde auto.</string>
+    <string name="backup_password_check_wrong">Ne correspond pas au mot de passe de la sauvegarde auto. S’il est perdu, désactivez puis réactivez la sauvegarde auto pour en définir un nouveau (les anciennes copies gardent l’ancien mot de passe).</string>
+    <string name="auto_backup_status">%1$s · %2$s</string>
+    <string name="auto_backup_failed">Échec de la sauvegarde automatique</string>
+    <string name="auto_backup_error_status">Échec de la dernière sauvegarde auto : %s</string>
+    <string name="backup_password_warning">Notez ce mot de passe : sans lui, il sera impossible de restaurer les sauvegardes chiffrées.</string>
+    <string name="auto_backup_err_no_access">aucun accès au dossier de sauvegarde. Choisissez de nouveau le dossier (désactivez puis réactivez la sauvegarde auto).</string>
+    <string name="auto_backup_err_no_space">espace de stockage insuffisant.</string>
+    <string name="auto_backup_err_password">le mot de passe enregistré n’est plus lisible. Désactivez puis réactivez la sauvegarde auto.</string>
+    <string name="auto_backup_err_locked_notes">certaines notes privées n’ont pas pu être déchiffrées ; les sauvegardes précédentes ont été conservées.</string>
+    <string name="auto_backup_err_other">erreur inattendue. Réessayez depuis les Paramètres.</string>
+    <string name="auto_backup_banner">⚠ %s Touchez pour ouvrir les Paramètres.</string>
+    <string-array name="app_lock_timeout_labels">
+        <item>Immédiatement</item>
+        <item>30 s</item>
+        <item>1 min</item>
+        <item>5 min</item>
+    </string-array>
+    <string name="help_content" formatted="false">• Liste : la première ligne d’une note sert de titre. Balayez vers la droite pour épingler, vers la gauche pour mettre à la corbeille (touchez ANNULER dans les secondes qui suivent pour la récupérer). Un appui long ouvre le menu de la note : Partager, Copier le texte, Exporter en .txt, Étiquette de couleur, Verrouiller, Sélection multiple.\n\n• Plusieurs notes à la fois : après « Sélection multiple », touchez les notes pour les choisir, puis épinglez-les, colorez-les ou supprimez-les ensemble. Une suppression groupée peut aussi être annulée.\n\n• Recherche et filtres : la barre de recherche en bas parcourt le texte et les tags. Écrivez #mot dans une note pour obtenir un filtre par tag ; les étiquettes de couleur ajoutent un filtre par couleur. « Trier » change l’ordre. Les notes privées n’apparaissent jamais dans la recherche ni dans les tags.\n\n• Éditeur : le texte est enregistré automatiquement pendant la saisie. La barre propose annuler/rétablir, élément de liste, saisie vocale, date et heure, Rechercher et remplacer, rappel et verrou. « Options » contient notamment Épingler, Étiquette de couleur, Copier le texte, Statistiques des caractères, Exporter en .txt et Partager.\n\n• Listes et liens : les lignes qui commencent par [ ] ou [x] sont des tâches, et Entrée poursuit la liste. En mode Aperçu, vous pouvez cocher les cases et ouvrir liens, numéros de téléphone et e-mails. Un appui long sur un lien permet de le copier ; tout fragment de texte peut être sélectionné et copié.\n\n• Rappels : ponctuels, ou chaque jour, semaine, mois ou année. Les répétitions comptent depuis la première date : un rappel fixé au 31 sonne le dernier jour des mois plus courts. Sur Android 12+, autorisez « Alarmes et rappels » pour qu’ils arrivent à l’heure.\n\n• Corbeille : les notes supprimées y restent 30 jours et peuvent être restaurées.\n\n• Notes privées et verrouillage : « Verrouiller » chiffre une note avec une clé qui ne quitte jamais cet appareil (Android Keystore) ; pour l’ouvrir, il faut votre empreinte, le verrouillage de l’écran ou le PIN de l’app. « Verrouiller l’app à l’ouverture » protège toute l’app, avec un délai de verrouillage automatique ; « Verrouiller maintenant » se trouve dans « Options ». Tant que le verrouillage est actif, le widget et les notifications masquent le texte des notes. Après 5 PIN erronés, un délai croissant s’applique. Le verrouillage protège les écrans de l’app ; le chiffrement protège les notes privées si le fichier de la base est copié.\n\n• À ne pas stocker : les phrases de récupération (seed) de portefeuilles crypto et les mots de passe de comptes importants. Les notes privées protègent contre la copie du fichier de la base, pas contre une personne qui a votre téléphone déverrouillé. Gardez vos mots de passe dans un gestionnaire de mots de passe (par exemple KeePassDX ou Bitwarden) et les phrases de récupération hors ligne, sur papier. Si vous copiez une note privée, W3ir tente de vider le presse-papiers au bout d’une minute.\n\n• Sauvegardes : l’app fonctionne sans internet et la sauvegarde cloud d’Android est désactivée ; faites donc vos propres sauvegardes. Le meilleur choix est une sauvegarde .w3ir chiffrée par mot de passe, manuelle ou automatique dans un dossier choisi (seules les copies les plus récentes sont conservées). Notez le mot de passe : sans lui, aucune sauvegarde ne peut être restaurée. Les exports ZIP et JSON ne sont pas chiffrés et n’incluent les notes privées que si vous le choisissez.\n\n• Restauration : « Importer depuis JSON / ZIP » ouvre aussi les fichiers .w3ir ; les notes déjà présentes sont ignorées. Si une sauvegarde auto échoue, un bandeau indiquant la cause apparaît dans la liste : touchez-le pour ouvrir les Paramètres.\n\n• Autres : le widget de l’écran d’accueil affiche une note choisie ou en crée une nouvelle ; un appui long sur l’icône de l’app propose « Nouvelle note » et « Dicter une note » ; partagez du texte d’autres apps vers W3ir ou ouvrez-y des fichiers .txt. Thème, police, taille du texte, touches et langue se règlent dans les Paramètres.</string>
+    <string-array name="color_labels">
+        <item>Sans étiquette</item>
+        <item>Bleue</item>
+        <item>Verte</item>
+        <item>Ambre</item>
+        <item>Rouge</item>
+        <item>Violette</item>
+    </string-array>
+    <string-array name="reminder_repeat_labels">
+        <item>Une fois</item>
+        <item>Tous les jours</item>
+        <item>Toutes les semaines</item>
+        <item>Tous les mois</item>
+        <item>Tous les ans</item>
+    </string-array>
+    <plurals name="chars_count">
+        <item quantity="one">%d caractère</item>
+        <item quantity="many">%d de caractères</item>
+        <item quantity="other">%d caractères</item>
+    </plurals>
+    <plurals name="words_count">
+        <item quantity="one">%d mot</item>
+        <item quantity="many">%d de mots</item>
+        <item quantity="other">%d mots</item>
+    </plurals>
+    <plurals name="export_encrypted_done">
+        <item quantity="one">%d note chiffrée</item>
+        <item quantity="many">%d de notes chiffrées</item>
+        <item quantity="other">%d notes chiffrées</item>
+    </plurals>
+    <plurals name="export_skipped_locked">
+        <item quantity="one">Attention : %d note privée n’a pas pu être déchiffrée et a été ignorée</item>
+        <item quantity="many">Attention : %d de notes privées n’ont pas pu être déchiffrées et ont été ignorées</item>
+        <item quantity="other">Attention : %d notes privées n’ont pas pu être déchiffrées et ont été ignorées</item>
+    </plurals>
+</resources>
