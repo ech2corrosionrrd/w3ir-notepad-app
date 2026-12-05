@@ -1,0 +1,4 @@
+• Partagez plusieurs notes sélectionnées en un seul texte
+• Avertissement avant de partager une note privée sans chiffrement
+• « Vers une note W3ir » dans le menu de sélection de texte de toute app, par exemple les SMS
+• Le titre de la page ou l’objet du mail devient le titre de la note

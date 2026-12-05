@@ -106,4 +106,21 @@ class TextUtilsTest {
         assertEquals("Liste" to "la première ligne.", s[0])
         assertEquals("" to "Sans titre", s[1])
     }
+
+    @Test
+    fun joinNotesForShare_skipsBlankNotesAndTrimsEnds() {
+        val joined = TextUtils.joinNotesForShare(listOf("Shopping\n- milk  \n", "   ", "Ideas"))
+        assertEquals("Shopping\n- milk" + TextUtils.SHARE_SEPARATOR + "Ideas", joined)
+        assertEquals("", TextUtils.joinNotesForShare(listOf(" ", "")))
+    }
+
+    @Test
+    fun mergeSharedSubject_putsTitleFirstOnlyWhenMissing() {
+        val url = "https://example.com/recipe"
+        assertEquals("Pancakes recipe\n$url", TextUtils.mergeSharedSubject("  Pancakes\n recipe ", url))
+        assertEquals("Pancakes recipe: $url", TextUtils.mergeSharedSubject("pancakes RECIPE", "Pancakes recipe: $url"))
+        assertEquals(url, TextUtils.mergeSharedSubject(null, url))
+        assertEquals(url, TextUtils.mergeSharedSubject("  ", url))
+        assertEquals("Subject only", TextUtils.mergeSharedSubject("Subject only", ""))
+    }
 }

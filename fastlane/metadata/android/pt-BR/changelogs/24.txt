@@ -1,0 +1,4 @@
+• Compartilhe várias notas selecionadas de uma vez como um só texto
+• Aviso antes de compartilhar uma nota privada sem criptografia
+• “Para nota do W3ir” no menu de seleção de texto de qualquer app, por exemplo SMS
+• O título da página ou o assunto do e-mail vira o título da nota

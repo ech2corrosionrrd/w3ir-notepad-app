@@ -164,6 +164,24 @@ object TextUtils {
     private val DAY_TIME_FORMAT_12: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM h:mm a")
     private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yy")
 
+    /** Separator between notes shared together: plain ASCII, so it survives SMS and e-mail. */
+    const val SHARE_SEPARATOR = "\n\n----------\n\n"
+
+    /** Several notes as one text for "Share": blank notes are skipped, trailing spaces trimmed. */
+    fun joinNotesForShare(texts: List<String>): String =
+        texts.map { it.trimEnd() }.filter { it.isNotEmpty() }.joinToString(SHARE_SEPARATOR)
+
+    /**
+     * Text shared into W3ir. Browsers and mail apps put the page title or the subject into
+     * EXTRA_SUBJECT and only the link or body into EXTRA_TEXT: the subject becomes the first line
+     * (the note title) unless the text already contains it.
+     */
+    fun mergeSharedSubject(subject: String?, text: String): String {
+        val s = subject?.replace(Regex("""\s+"""), " ")?.trim().orEmpty()
+        if (s.isEmpty() || text.contains(s, ignoreCase = true)) return text
+        return if (text.isBlank()) s else "$s\n$text"
+    }
+
     fun sanitizeFileName(rawTitle: String, fallback: String = "note"): String {
         val cleaned = rawTitle
             .replace(Regex("""[\\/:*?"<>|\r\n\t]"""), "_")

@@ -24,6 +24,7 @@ import com.w3ir.notepad.databinding.ActivityMainBinding
 import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.util.AppFont
 import com.w3ir.notepad.util.AuthHelper
+import com.w3ir.notepad.util.TextUtils
 import com.w3ir.notepad.util.AutoBackupManager
 import com.w3ir.notepad.util.ClipboardHelper
 import com.w3ir.notepad.util.BackupManager
@@ -317,6 +318,7 @@ class MainActivity : BaseActivity() {
         binding.btnSelectAll.setOnClickListener { toggleSelectAll() }
         binding.btnBatchPin.setOnClickListener { batchTogglePin() }
         binding.btnBatchColor.setOnClickListener { showBatchColorDialog() }
+        binding.btnBatchShare.setOnClickListener { batchShareSelected() }
         binding.btnBatchDelete.setOnClickListener { batchTrashSelected() }
         binding.btnCancelSelection.setOnClickListener { exitSelectionMode() }
     }
@@ -474,7 +476,7 @@ class MainActivity : BaseActivity() {
                     2 -> NoteDialogs.showColorPicker(this, note.colorLabel) { index ->
                         lifecycleScope.launch { app.repository.setColorLabel(note.id, index) }
                     }
-                    3 -> withDecrypted(note) { NoteDialogs.shareText(this, it) }
+                    3 -> withDecrypted(note) { NoteDialogs.shareText(this, it, includesPrivate = note.isLocked) }
                     4 -> withDecrypted(note) { ClipboardHelper.copy(this, it, sensitive = note.isLocked) }
                     5 -> withDecrypted(note) { text ->
                         vm.pendingExportText = text
@@ -555,6 +557,42 @@ class MainActivity : BaseActivity() {
                 d.dismiss()
             }
             .show()
+    }
+
+    /** The chosen notes in list order as one text; private ones are decrypted after authentication. */
+    private fun batchShareSelected() {
+        val chosen = selectedNotes()
+        if (chosen.isEmpty()) return
+        val anyPrivate = chosen.any { it.isLocked }
+        val perform = {
+            lifecycleScope.launch {
+                val texts = withContext(Dispatchers.IO) {
+                    runCatching {
+                        chosen.map { note ->
+                            if (note.isLocked) app.repository.getNoteDecrypted(note.id)?.content.orEmpty() else note.content
+                        }
+                    }.getOrNull()
+                }
+                val joined = texts?.let { TextUtils.joinNotesForShare(it) }
+                when {
+                    joined == null -> toast(R.string.note_open_failed)
+                    joined.isEmpty() -> toast(R.string.share_nothing)
+                    // The selection stays if the warning is cancelled or the text is too long
+                    else -> NoteDialogs.shareText(this@MainActivity, joined, includesPrivate = anyPrivate) {
+                        exitSelectionMode()
+                    }
+                }
+            }
+            Unit
+        }
+        if (anyPrivate) {
+            AuthHelper.authenticate(this, app.prefs, onSuccess = {
+                app.appLock.markUnlocked()
+                perform()
+            })
+        } else {
+            perform()
+        }
     }
 
     private fun batchTrashSelected() {
@@ -660,13 +698,19 @@ class MainActivity : BaseActivity() {
             intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/plain", ignoreCase = true) == true -> {
                 val sharedText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
                 if (!sharedText.isNullOrBlank()) {
-                    openOrCreateFromText(sharedText)
+                    val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
+                    openOrCreateFromText(TextUtils.mergeSharedSubject(subject, sharedText))
                 } else {
                     val streamUri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                     if (streamUri != null) importTxtFromUri(streamUri, openAfterImport = true)
                 }
             }
             intent.action == Intent.ACTION_VIEW -> intent.data?.let { importTxtFromUri(it, openAfterImport = true) }
+            // Text selected in any app (an SMS, a web page…) -> "To W3ir note" in the selection menu
+            intent.action == Intent.ACTION_PROCESS_TEXT -> {
+                val selected = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+                if (!selected.isNullOrBlank()) openOrCreateFromText(selected)
+            }
         }
     }
 

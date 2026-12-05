@@ -1,0 +1,4 @@
+• Mehrere ausgewählte Notizen auf einmal als ein Text teilen
+• Warnung, bevor eine private Notiz unverschlüsselt geteilt wird
+• „In W3ir-Notiz“ im Textauswahlmenü jeder App, etwa bei SMS
+• Seitentitel oder Betreff wird beim Teilen an W3ir zum Notiztitel

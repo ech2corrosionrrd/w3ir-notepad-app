@@ -509,7 +509,7 @@ class EditorActivity : BaseActivity() {
             .setItems(items) { _, which ->
                 val text = vm.currentText
                 when (which) {
-                    0 -> NoteDialogs.shareText(this, text)
+                    0 -> NoteDialogs.shareText(this, text, includesPrivate = vm.isLocked)
                     1 -> ClipboardHelper.copy(this, text, sensitive = vm.isLocked)
                     2 -> {
                         app.appLock.allowExternalPickerRoundTrip(this)

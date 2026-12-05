@@ -152,6 +152,17 @@
             app:tint="?attr/w3irChipSelectedText" />
 
         <ImageButton
+            android:id="@+id/btnBatchShare"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_share"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_share"
+            app:tint="?attr/w3irChipSelectedText" />
+
+        <ImageButton
             android:id="@+id/btnBatchDelete"
             android:layout_width="42dp"
             android:layout_height="match_parent"

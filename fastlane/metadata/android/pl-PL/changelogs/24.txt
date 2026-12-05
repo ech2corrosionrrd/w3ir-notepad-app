@@ -1,0 +1,4 @@
+• Udostępnianie kilku wybranych notatek naraz jako jeden tekst
+• Ostrzeżenie przed udostępnieniem prywatnej notatki bez szyfrowania
+• „Do notatki W3ir” w menu zaznaczonego tekstu dowolnej aplikacji, np. SMS
+• Tytuł strony lub temat wiadomości staje się tytułem notatki przy udostępnianiu do W3ir

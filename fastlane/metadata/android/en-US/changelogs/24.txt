@@ -1,0 +1,4 @@
+• Share several selected notes at once as one text
+• Warning before a private note is shared unencrypted
+• "To W3ir note" in the text selection menu of any app, for example SMS
+• The page title or mail subject becomes the note title when you share into W3ir
