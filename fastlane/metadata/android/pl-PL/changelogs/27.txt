@@ -1,4 +1,4 @@
 • Listy wielokrotnego użytku: odznacz wszystkie punkty lub przenieś zaznaczone na dół
 • Podpowiedzi #tagów podczas pisania, duplikowanie notatek i otwieranie plików .w3ir dotknięciem
 • Widżet ze znakami ☐/☑, zmianą notatki po przytrzymaniu i automatycznym motywem nocnym
-• Mniejszy rozmiar APK oraz ulepszenia stabilności i ochrony powiadomień
+• Ulepszenia stabilności i ochrony powiadomień

@@ -12,7 +12,7 @@
 - **Стек:** Kotlin 2.4, XML Views + ViewBinding, Room (схема v4 з індексами), Coroutines/Flow, ViewModel
 - **Тулчейн:** AGP 9.4 (вбудований Kotlin), Gradle 9.7, compileSdk 37; версії — у `gradle/libs.versions.toml`
 
-- **Google Play:** закрите тестування 2.4.4 надіслано на перевірку (6.12.2026), далі 14 днів тесту перед production; матеріали, відповіді в Console й стан — [`docs/play-store/README.md`](docs/play-store/README.md)
+- **Google Play:** закритий тест завершено, 25.12.2026 подано заявку на доступ до робочої версії, 2.4.8 — на перевірці в закритому тестуванні; матеріали, відповіді в Console й стан — [`docs/play-store/README.md`](docs/play-store/README.md)
 
 ## Основні можливості
 
@@ -96,10 +96,12 @@ app/src/main/java/com/w3ir/notepad/
   util/                 — NoteFilter, BackupManager, AutoBackupManager, UndoRedoManager, ChecklistUtils, TextUtils, ThemeHelper
   reminder/, widget/    — нагадування (AlarmManager), віджет головного екрана
 app/src/test/           — unit-тести (логіка, формат бекапів, PIN, повтори, локалізація)
-app/src/androidTest/    — інструментальні тести (MigrationTest 2→4, NoteRepositoryTest, EditorViewModelTest)
+app/src/androidTest/    — інструментальні тести (MigrationTest 2→4, NoteRepositoryTest, EditorViewModelTest, EditorLargeNoteTest)
 app/schemas/            — історія схем Room (2.json, 3.json, 4.json)
-art/, docs/play-store/  — вихідник іконки та Play Store 512×512 PNG
-scripts/                — ci-local.ps1, generate_android_icons.py
+art/                    — вихідник іконки
+docs/play-store/        — матеріали сторінки Google Play, політика конфіденційності, стан у Console
+fastlane/metadata/      — тексти сторінки й «Що нового» 7 мовами
+scripts/                — ci-local.ps1, play-listing.py, sync-public-mirror.sh, generate_android_icons.py, generate_feature_graphic.py
 ```
 
 ## Сторонні ресурси

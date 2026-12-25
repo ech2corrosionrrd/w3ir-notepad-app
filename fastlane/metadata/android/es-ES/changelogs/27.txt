@@ -1,4 +1,4 @@
 • Listas reutilizables: desmarcar todos los puntos o mover los marcados al final
 • Sugerencias de #etiquetas al escribir, duplicar notas y abrir copias .w3ir con un toque
 • Widget con casillas ☐/☑, cambio de nota manteniendo pulsado y modo nocturno automático
-• Menor tamaño de APK y mejoras de estabilidad y protección de notificaciones
+• Mejoras de estabilidad y protección de notificaciones

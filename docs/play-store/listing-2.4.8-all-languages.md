@@ -72,7 +72,7 @@ Small (about 1.1 MB), Android 8.0 and newer.
 • Reusable checklists: uncheck all items or move checked items to the bottom in one tap
 • Inline #tag suggestions while typing, note duplication, and direct opening of .w3ir backups
 • Reconfigurable home-screen widget with ☐/☑ checkboxes and automatic day/night theme
-• Smaller APK (locale resource trimming, F-Droid-clean build) and stability refinements
+• Better stability and notification privacy
 ```
 
 ## uk
@@ -141,7 +141,7 @@ Small (about 1.1 MB), Android 8.0 and newer.
 • Багаторазові чеклісти: зняти всі позначки або перемістити виконані пункти вниз в один дотик
 • Підказка наявних #тегів при наборі, створення копії нотатки та пряме відкриття бекапів .w3ir
 • Віджет із позначками ☐/☑, зміною нотатки по затисканню й автоперемиканням нічної теми
-• Менший розмір APK та покращення стабільності й захисту сповіщень
+• Покращення стабільності й захисту сповіщень
 ```
 
 ## pl-PL
@@ -210,7 +210,7 @@ Mała (około 1,1 MB), Android 8.0 i nowsze.
 • Listy wielokrotnego użytku: odznacz wszystkie punkty lub przenieś zaznaczone na dół
 • Podpowiedzi #tagów podczas pisania, duplikowanie notatek i otwieranie plików .w3ir dotknięciem
 • Widżet ze znakami ☐/☑, zmianą notatki po przytrzymaniu i automatycznym motywem nocnym
-• Mniejszy rozmiar APK oraz ulepszenia stabilności i ochrony powiadomień
+• Ulepszenia stabilności i ochrony powiadomień
 ```
 
 ## de-DE
@@ -279,7 +279,7 @@ Klein (etwa 1,1 MB), ab Android 8.0.
 • Wiederverwendbare Checklisten: alle Punkte abwählen oder Erledigte nach unten verschieben
 • #Tag-Vorschläge beim Tippen, Notizen duplizieren und .w3ir-Sicherungen direkt öffnen
 • Widget mit ☐/☑-Kästchen, Notizwechsel per langem Drücken und automatischem Nachtmodus
-• Kleinere APK-Größe sowie Verbesserungen bei Stabilität und Benachrichtigungsschutz
+• Verbesserungen bei Stabilität und Benachrichtigungsschutz
 ```
 
 ## es-ES
@@ -348,7 +348,7 @@ Pequeña (unos 1,1 MB), Android 8.0 o posterior.
 • Listas reutilizables: desmarcar todos los puntos o mover los marcados al final
 • Sugerencias de #etiquetas al escribir, duplicar notas y abrir copias .w3ir con un toque
 • Widget con casillas ☐/☑, cambio de nota manteniendo pulsado y modo nocturno automático
-• Menor tamaño de APK y mejoras de estabilidad y protección de notificaciones
+• Mejoras de estabilidad y protección de notificaciones
 ```
 
 ## fr-FR
@@ -417,7 +417,7 @@ Légère (environ 1,1 Mo), Android 8.0 et versions ultérieures.
 • Listes réutilisables : tout décocher ou déplacer les éléments cochés en bas
 • Suggestions de #tags à la saisie, duplication de note et ouverture directe des sauvegardes .w3ir
 • Widget avec cases ☐/☑, changement de note par appui long et thème sombre automatique
-• APK plus léger et améliorations de stabilité et de confidentialité des notifications
+• Améliorations de stabilité et de confidentialité des notifications
 ```
 
 ## pt-BR
@@ -486,5 +486,5 @@ Pequeno (cerca de 1,1 MB), Android 8.0 ou superior.
 • Listas reutilizáveis: desmarcar todos os itens ou mover os marcados para o fim
 • Sugestões de #tags ao digitar, duplicar notas e abrir backups .w3ir com um toque
 • Widget com caixas ☐/☑, troca de nota com toque longo e tema escuro automático
-• APK menor e melhorias de estabilidade e privacidade nas notificações
+• Melhorias de estabilidade e privacidade nas notificações
 ```

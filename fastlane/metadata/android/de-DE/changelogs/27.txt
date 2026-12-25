@@ -1,4 +1,4 @@
 • Wiederverwendbare Checklisten: alle Punkte abwählen oder Erledigte nach unten verschieben
 • #Tag-Vorschläge beim Tippen, Notizen duplizieren und .w3ir-Sicherungen direkt öffnen
 • Widget mit ☐/☑-Kästchen, Notizwechsel per langem Drücken und automatischem Nachtmodus
-• Kleinere APK-Größe sowie Verbesserungen bei Stabilität und Benachrichtigungsschutz
+• Verbesserungen bei Stabilität und Benachrichtigungsschutz
