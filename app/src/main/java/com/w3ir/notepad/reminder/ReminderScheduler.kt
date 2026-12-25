@@ -60,6 +60,27 @@ object ReminderScheduler {
         val pi = buildPendingIntent(context, noteId)
         alarmManager.cancel(pi)
         pi.cancel()
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(noteId.toInt())
+    }
+
+    /**
+     * Updates or dismisses already-posted reminder notifications when a note becomes private,
+     * is trashed, or when the app lock is turned on, so plaintext never lingers in the shade.
+     */
+    suspend fun refreshActiveNotifications(context: Context, onlyNoteId: Long? = null) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val activeIds = runCatching { manager.activeNotifications.map { it.id } }.getOrDefault(emptyList())
+        if (activeIds.isEmpty()) return
+        val app = context.applicationContext as W3irApp
+        activeIds.forEach { notifId ->
+            if (onlyNoteId != null && notifId != onlyNoteId.toInt()) return@forEach
+            val note = app.repository.getNoteById(notifId.toLong())
+            if (note == null || note.isDeleted) {
+                manager.cancel(notifId)
+            } else {
+                showNotification(context, note, silentUpdate = true)
+            }
+        }
     }
 
     /** Android 12+ may deny exact alarms (denied by default for new installs on 14+). */
@@ -158,7 +179,7 @@ object ReminderScheduler {
 
     // ---- Notification -------------------------------------------------------------------------
 
-    private fun showNotification(context: Context, note: NoteEntity) {
+    private fun showNotification(context: Context, note: NoteEntity, silentUpdate: Boolean = false) {
         val res = context.forAppLocale()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         // Re-created every time so its name follows the app language
@@ -194,6 +215,7 @@ object ReminderScheduler {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setSilent(silentUpdate)
             .setContentIntent(contentPi)
         if (repeat != Repeat.NONE) {
             builder.setSubText(res.resources.getStringArray(R.array.reminder_repeat_labels)[repeat.code])

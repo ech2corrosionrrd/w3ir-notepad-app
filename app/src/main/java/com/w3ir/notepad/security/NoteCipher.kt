@@ -2,6 +2,7 @@ package com.w3ir.notepad.security
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.util.Base64
 import javax.crypto.Cipher
@@ -24,11 +25,14 @@ interface NoteCipher {
  */
 class KeystoreNoteCipher : NoteCipher {
 
+    @Volatile
+    private var cachedKey: SecretKey? = null
+
     override fun isEncrypted(stored: String): Boolean = stored.startsWith(PREFIX)
 
     override fun encrypt(plain: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        initWithRetry { cipher.init(Cipher.ENCRYPT_MODE, it) }
         val ct = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         val enc = Base64.getEncoder()
         return PREFIX + enc.encodeToString(cipher.iv) + ":" + enc.encodeToString(ct)
@@ -43,12 +47,26 @@ class KeystoreNoteCipher : NoteCipher {
         val iv = dec.decode(body.substring(0, sep))
         val ct = dec.decode(body.substring(sep + 1))
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(TAG_BITS, iv))
+        val spec = GCMParameterSpec(TAG_BITS, iv)
+        initWithRetry { cipher.init(Cipher.DECRYPT_MODE, it, spec) }
         return String(cipher.doFinal(ct), Charsets.UTF_8)
     }
 
-    @Synchronized
-    private fun getOrCreateKey(): SecretKey {
+    private inline fun initWithRetry(block: (SecretKey) -> Unit) {
+        try {
+            block(getOrCreateKey())
+        } catch (_: GeneralSecurityException) {
+            cachedKey = null
+            block(getOrCreateKey())
+        }
+    }
+
+    private fun getOrCreateKey(): SecretKey =
+        cachedKey ?: synchronized(this) {
+            cachedKey ?: loadOrGenerateKey().also { cachedKey = it }
+        }
+
+    private fun loadOrGenerateKey(): SecretKey {
         val ks = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)

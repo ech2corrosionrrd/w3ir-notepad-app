@@ -2,10 +2,12 @@ package com.w3ir.notepad
 
 import android.app.Application
 import com.w3ir.notepad.data.AppDatabase
+import com.w3ir.notepad.data.NoteEntity
 import com.w3ir.notepad.data.NoteRepository
 import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.security.AppLock
 import com.w3ir.notepad.security.KeystoreNoteCipher
+import com.w3ir.notepad.security.NoteCipher
 import com.w3ir.notepad.util.AutoBackupManager
 import com.w3ir.notepad.util.PrefsManager
 import android.util.Log
@@ -26,8 +28,19 @@ class W3irApp : Application() {
     )
 
     val database: AppDatabase by lazy { AppDatabase.getInstance(this) }
-    val repository: NoteRepository by lazy { NoteRepository(database, KeystoreNoteCipher()) }
+    val cipher: NoteCipher by lazy { KeystoreNoteCipher() }
+    val repository: NoteRepository by lazy { NoteRepository(database, cipher) }
     val prefs: PrefsManager by lazy { PrefsManager(this) }
+
+    /** Hands a note trashed inside EditorActivity back to MainActivity's Undo banner. */
+    @Volatile
+    private var editorTrashedSnapshot: NoteEntity? = null
+
+    fun stashEditorTrash(snapshot: NoteEntity) {
+        editorTrashedSnapshot = snapshot
+    }
+
+    fun consumeEditorTrash(): NoteEntity? = editorTrashedSnapshot.also { editorTrashedSnapshot = null }
     val appLock = AppLock(
         graceMsProvider = { prefs.appLockTimeoutSec * 1000L },
         onBackgrounded = {

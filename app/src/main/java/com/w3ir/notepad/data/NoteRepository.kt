@@ -10,8 +10,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.TimeUnit
 
-/** Outcome of an import: how many notes were added and how many were skipped as duplicates. */
-data class ImportResult(val imported: Int, val duplicates: Int)
+/** Outcome of an import: notes added, skipped as duplicates and skipped as too large to store. */
+data class ImportResult(val imported: Int, val duplicates: Int, val oversized: Int = 0)
+
+/** The stored form would not fit Android's SQLite CursorWindow and could never be read back. */
+class NoteTooLargeException : IllegalStateException("Note is too large to store")
 
 /** Plaintext notes prepared for backup, plus how many private notes could not be decrypted. */
 data class DecryptedNotes(val notes: List<NoteEntity>, val skippedLocked: Int)
@@ -70,6 +73,13 @@ class NoteRepository(
     suspend fun findActiveNoteIdByContent(content: String): Long? =
         dao.findActiveUnlockedIdByContent(content)
 
+    /** Distinct tags of all active notes, sorted; reads no note text. */
+    suspend fun getActiveTags(): List<String> =
+        dao.getActiveTagStrings().flatMap { it.split(' ') }.filter { it.isNotEmpty() }.distinct().sorted()
+
+    suspend fun findActiveNoteIdByCreatedAt(createdAt: Long): Long? =
+        dao.findActiveIdByCreatedAt(createdAt)
+
     /**
      * Inserts (id <= 0) or updates a note's text. For an existing note the stored lock state wins,
      * so a concurrent lock toggle can never be undone by a stale save.
@@ -79,7 +89,8 @@ class NoteRepository(
         content: String,
         isPinned: Boolean = false,
         isLocked: Boolean = false,
-        colorLabel: Int = 0
+        colorLabel: Int = 0,
+        createdAtOverride: Long? = null
     ): Long = db.withTransaction {
         val now = System.currentTimeMillis()
         val existing = if (id > 0L) dao.getNoteById(id) else null
@@ -93,10 +104,11 @@ class NoteRepository(
             )
             existing.id
         } else {
+            val created = createdAtOverride?.takeIf { it > 0L } ?: now
             dao.insert(
                 NoteEntity(
                     content = encode(content, isLocked),
-                    createdAt = now,
+                    createdAt = created,
                     updatedAt = now,
                     isPinned = isPinned,
                     isLocked = isLocked,
@@ -126,8 +138,14 @@ class NoteRepository(
         }
         val fresh = notes.filter { known.add(it.content) }
         val now = System.currentTimeMillis()
-        dao.insertAll(fresh.map { n -> prepareImportedNote(n, cipher, now) })
-        ImportResult(imported = fresh.size, duplicates = notes.size - fresh.size)
+        // One unreadably large row would break every query that returns the whole list
+        val storable = fresh.map { n -> prepareImportedNote(n, cipher, now) }.filter { fitsStorage(it.content) }
+        dao.insertAll(storable)
+        ImportResult(
+            imported = storable.size,
+            duplicates = notes.size - fresh.size,
+            oversized = fresh.size - storable.size
+        )
     }
 
     /** One-off safety net: encrypt locked notes that are still stored as plaintext. */
@@ -227,12 +245,20 @@ class NoteRepository(
 
     private fun decrypt(note: NoteEntity): NoteEntity = decodeStored(note, cipher)
 
-    private fun encode(plain: String, locked: Boolean): String = encodePlain(plain, locked, cipher)
+    private fun encode(plain: String, locked: Boolean): String =
+        encodePlain(plain, locked, cipher).also { if (!fitsStorage(it)) throw NoteTooLargeException() }
 
     private fun tagsFor(plain: String, locked: Boolean): String = computeTags(plain, locked)
 
     companion object {
         const val TRASH_RETENTION_DAYS = 30L
+
+        /** Largest stored text (UTF-8): a row must fit the 2 MB CursorWindow with its other columns. */
+        const val MAX_STORED_BYTES = 2_000_000
+
+        internal fun fitsStorage(stored: String): Boolean =
+            stored.length <= MAX_STORED_BYTES / 3 || // at most 3 UTF-8 bytes per UTF-16 char
+                stored.toByteArray(Charsets.UTF_8).size <= MAX_STORED_BYTES
 
         /** Decrypts only notes actually marked [NoteEntity.isLocked] (plain text starting with "enc1:" stays untouched). */
         internal fun decodeStored(note: NoteEntity, cipher: NoteCipher): NoteEntity =

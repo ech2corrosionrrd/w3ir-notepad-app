@@ -8,15 +8,16 @@ ESCRIBA SIN OBSTÁCULOS
 • La primera línea se convierte en el título, sin campo aparte
 • Guardado automático al escribir, Deshacer/Rehacer, buscar y reemplazar
 • Contador de caracteres y palabras, insertar fecha y hora
-• Listas de verificación [ ] / [x] que continúan con Enter
+• Listas de verificación [ ] / [x] con Enter, desmarcar todos y mover marcados al final
+• Sugerencias de #etiquetas existentes al escribir
 • Dictado a texto sin permiso de micrófono
 • Al pegar, siempre texto plano
 
 ORGANICE CON SENCILLEZ
-• Fije las notas importantes arriba
-• #etiquetas y marcas de color con filtro
-• Búsqueda instantánea con coincidencias resaltadas
-• Selección múltiple: fije, marque con color o elimine varias notas a la vez, con Deshacer
+• Fije las notas importantes arriba y duplique notas como plantillas
+• #etiquetas, marcas de color y filtro «☐ Tareas abiertas»
+• Búsqueda instantánea por texto, #etiqueta o fecha (3.12, 3.12.2026) con resaltado
+• Selección múltiple: fije, coloree, comparta o elimine varias notas a la vez, con Deshacer
 • La papelera guarda lo eliminado durante 30 días
 
 PROTEJA LO IMPORTANTE
@@ -26,13 +27,13 @@ PROTEJA LO IMPORTANTE
 • Las capturas de pantalla del contenido protegido están bloqueadas
 
 COPIAS DE SEGURIDAD SIN NUBE
-• Copia cifrada .w3ir con su propia contraseña
+• Copia cifrada .w3ir con su contraseña (ábrala directamente con un toque)
 • Copia cifrada automática en la carpeta que usted elija, conservando las últimas 3–20
 • Exportar e importar .txt, ZIP y JSON; el formato se detecta automáticamente
 • Un fallo de copia nunca pasa inadvertido: la aplicación muestra el motivo
 
 RECORDATORIOS
-• Únicos o periódicos: diarios, semanales, mensuales, anuales (cumpleaños, aniversarios)
+• Únicos o periódicos: diarios, semanales, mensuales, anuales (cumpleaños, aniversarios); pospóngalos 15 min, 1 h o hasta mañana desde la notificación
 • El día 31 pasa al último día de los meses cortos y el 29 de febrero al 28; la hora se mantiene con el cambio de horario
 • Los recordatorios vuelven tras reiniciar o cambiar de zona horaria
 
@@ -40,13 +41,13 @@ ESTILO RETRO
 • Temas: Clásico claro, LCD monocromo (pantalla gris verdosa), AMOLED Black o como el sistema
 • Fuentes: píxel retro, monoespaciada o del sistema
 • Teclas de función opcionales abajo, como en un teléfono clásico
-• Widget en la pantalla de inicio con la nota que elija
+• Widget reconfigurable en la pantalla de inicio con la nota que elija
 
 ADEMÁS
-• Comparta texto desde cualquier aplicación directamente a una nota nueva
+• Comparta texto a una nota nueva o al final de una existente, o elija «A nota de W3ir» al seleccionar texto
 • Enlaces, teléfonos y correos son pulsables en modo Ver
 • Accesos directos en el icono: Nota nueva, Dictar nota
 • 7 idiomas: inglés, ucraniano, polaco, alemán, español, francés, portugués (Brasil)
 • La Ayuda integrada explica cada función y cómo funciona la protección
 
-Pequeña (unos 1,4 MB), Android 8.0 o posterior.
+Pequeña (unos 1,1 MB), Android 8.0 o posterior.

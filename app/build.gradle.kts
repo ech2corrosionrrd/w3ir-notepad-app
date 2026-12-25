@@ -26,10 +26,22 @@ android {
         applicationId = "com.w3ir.notepad"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "2.4.7"
+        versionCode = 27
+        versionName = "2.4.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    androidResources {
+        // Keep only the 7 supported UI locales (strips ~75 unused AppCompat/Biometric translations).
+        localeFilters += listOf("en", "uk", "pl", "de", "es", "fr", "b+pt+BR", "pt-rBR")
+    }
+
+    dependenciesInfo {
+        // Omit Google's encrypted SDK block from APKs (required by F-Droid / IzzyOnDroid);
+        // keep it in the Play Store AAB.
+        includeInApk = false
+        includeInBundle = true
     }
 
     signingConfigs {

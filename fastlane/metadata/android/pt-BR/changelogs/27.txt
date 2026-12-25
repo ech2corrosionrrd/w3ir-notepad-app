@@ -1,0 +1,4 @@
+• Listas reutilizáveis: desmarcar todos os itens ou mover os marcados para o fim
+• Sugestões de #tags ao digitar, duplicar notas e abrir backups .w3ir com um toque
+• Widget com caixas ☐/☑, troca de nota com toque longo e tema escuro automático
+• APK menor e melhorias de estabilidade e privacidade nas notificações

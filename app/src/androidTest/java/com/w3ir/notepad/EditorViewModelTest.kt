@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,12 +55,34 @@ class EditorViewModelTest {
     }
 
     @Test
+    fun lockingANoteTooLargeToEncrypt_reportsFailure_andStaysUnlocked() = runBlocking {
+        // Fits as plain text, not as Base64 ciphertext
+        val id = app.repository.saveNote(0L, marker + "x".repeat(1_900_000))
+        val vm = newViewModel()
+        vm.load(id, null)
+        assertFalse(vm.setLocked(true))
+        assertFalse(vm.isLocked)
+        assertFalse(app.repository.getNoteById(id)!!.isLocked)
+    }
+
+    @Test
+    fun lockingANote_encryptsItBeforeReportingSuccess() = runBlocking {
+        val id = app.repository.saveNote(0L, "$marker secret")
+        val vm = newViewModel()
+        vm.load(id, null)
+        assertTrue(vm.setLocked(true))
+        assertTrue(vm.isLocked)
+        assertFalse(app.repository.getNoteById(id)!!.content.contains(marker))
+        app.repository.deletePermanently(id)
+    }
+
+    @Test
     fun deletingAnUnsavedNote_discardsIt() = runBlocking {
         val vm = newViewModel()
         vm.load(0L, null)
         withContext(Dispatchers.Main) {
             vm.onTextEdited("$marker draft")
-            vm.discard()
+            vm.discardWithSnapshot()
             vm.flush() // what onPause does right after finish()
         }.join()
         Thread.sleep(500) // let the debounce window pass

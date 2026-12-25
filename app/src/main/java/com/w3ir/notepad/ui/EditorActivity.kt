@@ -10,7 +10,9 @@ import android.os.Build
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
+import android.text.InputFilter
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
@@ -36,6 +38,7 @@ import com.w3ir.notepad.util.TextUtils
 import com.w3ir.notepad.util.ThemeHelper
 import com.w3ir.notepad.util.ClipboardHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -51,6 +54,11 @@ class EditorActivity : BaseActivity() {
     private var isRestoring = false
 
     private lateinit var finder: FindReplaceController
+    private lateinit var tagSuggestions: TagSuggestionsController
+
+    private val findBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = finder.close()
+    }
 
     private val notifPermLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -100,7 +108,19 @@ class EditorActivity : BaseActivity() {
         // The ViewModel is the source of truth; don't let EditText restore stale text on its own
         binding.etContent.isSaveEnabled = false
 
-        finder = FindReplaceController(this, binding, currentText = { vm.currentText }, applyEdit = ::applyEdit)
+        finder = FindReplaceController(
+            context = this,
+            binding = binding,
+            currentText = { vm.currentText },
+            applyEdit = ::applyEdit,
+            onOpenChanged = { findBackCallback.isEnabled = it }
+        )
+        tagSuggestions = TagSuggestionsController(
+            context = this,
+            binding = binding,
+            font = { app.prefs.font },
+            availableTags = { if (isViewMode || vm.isLocked) emptyList() else vm.knownTags }
+        )
         applyPreferences()
         setupListeners()
         observeSaveState()
@@ -109,7 +129,9 @@ class EditorActivity : BaseActivity() {
         val restoredViewMode = savedInstanceState?.getBoolean(STATE_VIEW_MODE) ?: false
         pendingStartVoice = savedInstanceState?.getBoolean(STATE_PENDING_VOICE)
             ?: intent.getBooleanExtra(EXTRA_START_VOICE, false)
-        if (vm.isLoaded) {
+        if (vm.isDiscarded) {
+            finish() // rotated while the note was being moved to the trash
+        } else if (vm.isLoaded) {
             bindLoadedNote(restoredViewMode)
         } else {
             lifecycleScope.launch {
@@ -128,9 +150,9 @@ class EditorActivity : BaseActivity() {
             }
         }
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = saveAndFinish()
-        })
+        // Only intercept Back while Find & Replace is open; otherwise Android's native Predictive
+        // Back runs and onPause() flushes any pending edit immediately.
+        onBackPressedDispatcher.addCallback(this, findBackCallback)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -248,7 +270,7 @@ class EditorActivity : BaseActivity() {
                         s.replace(0, s.length, updated)
                         binding.etContent.setSelection(newCursor.coerceIn(0, s.length))
                         suppressWatcher = false
-                        vm.onTextEdited(updated)
+                        vm.onTextEdited(s.toString()) // what the field holds after its length limit
                         updateCounterAndUndoUi()
                         finder.onTextChanged()
                         return
@@ -256,9 +278,11 @@ class EditorActivity : BaseActivity() {
                 }
                 vm.onTextEdited(s.toString())
                 updateCounterAndUndoUi()
+                tagSuggestions.update()
                 finder.onTextChanged()
             }
         })
+        binding.etContent.setOnClickListener { tagSuggestions.update() }
 
         binding.btnUndo.setOnClickListener { vm.undo()?.let { applyHistoryText(it) } }
         binding.btnRedo.setOnClickListener { vm.redo()?.let { applyHistoryText(it) } }
@@ -296,6 +320,9 @@ class EditorActivity : BaseActivity() {
     private fun setTextSilently(text: String, cursorAtEnd: Boolean = false) {
         suppressWatcher = true
         val cursor = binding.etContent.selectionStart
+        // setText() runs the filters too: a note already over the typing limit must never be cut
+        val limit = maxOf(BackupManager.MAX_NOTE_CHARS, text.length)
+        binding.etContent.filters = arrayOf(InputFilter.LengthFilter(limit))
         binding.etContent.setText(text)
         val pos = if (cursorAtEnd || cursor < 0) text.length else cursor.coerceAtMost(text.length)
         binding.etContent.setSelection(pos)
@@ -325,21 +352,30 @@ class EditorActivity : BaseActivity() {
             Toast.makeText(this, R.string.lock_requires_auth, Toast.LENGTH_LONG).show()
             return
         }
-        vm.setLocked(newLocked)
-        if (newLocked) app.appLock.markUnlocked() // the user is looking at it right now
-        updateToggleIcons()
-        updateSecureFlag(requiresUnlock())
-        Toast.makeText(
-            this,
-            if (newLocked) R.string.note_locked_toast else R.string.note_unlocked_toast,
-            Toast.LENGTH_SHORT
-        ).show()
+        lifecycleScope.launch {
+            val stored = vm.setLocked(newLocked)
+            if (stored && newLocked) app.appLock.markUnlocked() // the user is looking at it right now
+            updateToggleIcons()
+            updateSecureFlag(requiresUnlock())
+            tagSuggestions.update()
+            val message = when {
+                !stored -> R.string.save_failed_toast
+                newLocked -> R.string.note_locked_toast
+                else -> R.string.note_unlocked_toast
+            }
+            Toast.makeText(this@EditorActivity, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun toggleViewEditMode() {
+        val scrollChild = binding.editorScrollView.getChildAt(0)
+        val oldRange = ((scrollChild?.height ?: 0) - binding.editorScrollView.height).coerceAtLeast(0)
+        val scrollFraction = if (oldRange > 0) binding.editorScrollView.scrollY.toFloat() / oldRange else 0f
+
         isViewMode = !isViewMode
         if (isViewMode) {
             renderViewMode()
+            tagSuggestions.update()
             // Reading mode: no text field, so no keyboard
             WindowCompat.getInsetsController(window, binding.etContent).hide(WindowInsetsCompat.Type.ime())
             binding.etContent.visibility = View.GONE
@@ -352,9 +388,17 @@ class EditorActivity : BaseActivity() {
             binding.viewModeContainer.visibility = View.GONE
             binding.etContent.visibility = View.VISIBLE
             binding.etContent.requestFocus()
+            tagSuggestions.update()
             binding.btnEditorSoftCenter.setText(R.string.soft_view)
             binding.tvModeBadge.setText(R.string.mode_view_badge)
             binding.tvModeBadge.contentDescription = getString(R.string.soft_view)
+        }
+        if (scrollFraction > 0f) {
+            binding.editorScrollView.post {
+                val newRange = ((binding.editorScrollView.getChildAt(0)?.height ?: 0) - binding.editorScrollView.height)
+                    .coerceAtLeast(0)
+                binding.editorScrollView.scrollTo(0, (scrollFraction * newRange).toInt())
+            }
         }
     }
 
@@ -366,7 +410,12 @@ class EditorActivity : BaseActivity() {
             fontSizeSp = app.prefs.fontSizeSp,
             onLinkLongPress = { showLinkMenu(it) }
         ) { lineIdx ->
-            applyEdit(ChecklistUtils.toggleLineAt(vm.currentText, lineIdx))
+            // EditorFeaturesHelper already updated the tapped checkbox row in place
+            val updated = ChecklistUtils.toggleLineAt(vm.currentText, lineIdx)
+            setTextSilently(updated)
+            vm.applyProgrammaticEdit(updated)
+            updateCounterAndUndoUi()
+            finder.onTextChanged()
         }
     }
 
@@ -505,38 +554,73 @@ class EditorActivity : BaseActivity() {
     }
 
     private fun showEditorOptionsDialog() {
-        val items = arrayOf(
-            getString(R.string.action_share),
-            getString(R.string.action_copy_text),
-            getString(R.string.action_export_txt),
-            getString(R.string.action_stats),
-            getString(R.string.action_color),
-            getString(if (vm.isPinned) R.string.action_unpin else R.string.action_pin),
-            getString(if (vm.isLocked) R.string.action_unlock else R.string.action_lock),
-            getString(R.string.action_delete)
-        )
+        val text = vm.currentText
+        val progress = ChecklistUtils.getProgress(text)
+        val entries = buildList<Pair<String, () -> Unit>> {
+            if (progress.done > 0) {
+                add(getString(R.string.action_uncheck_all) to {
+                    applyEdit(ChecklistUtils.uncheckAll(vm.currentText))
+                })
+            }
+            if (ChecklistUtils.canMoveCheckedToBottom(text)) {
+                add(getString(R.string.action_checked_to_bottom) to {
+                    applyEdit(ChecklistUtils.moveCheckedToBottom(vm.currentText))
+                })
+            }
+            add(getString(R.string.action_share) to {
+                NoteDialogs.shareText(this@EditorActivity, vm.currentText, includesPrivate = vm.isLocked)
+            })
+            add(getString(R.string.action_copy_text) to {
+                ClipboardHelper.copy(this@EditorActivity, vm.currentText, sensitive = vm.isLocked)
+            })
+            if (text.isNotBlank()) {
+                add(getString(R.string.action_duplicate) to ::duplicateCurrentNote)
+            }
+            add(getString(R.string.action_export_txt) to {
+                app.appLock.allowExternalPickerRoundTrip(this@EditorActivity)
+                exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(vm.currentText), "txt"))
+            })
+            add(getString(R.string.action_stats) to {
+                NoteDialogs.showStats(this@EditorActivity, vm.currentText)
+            })
+            add(getString(R.string.action_color) to {
+                NoteDialogs.showColorPicker(this@EditorActivity, vm.colorLabel) { vm.setColorLabel(it) }
+            })
+            add(getString(if (vm.isPinned) R.string.action_unpin else R.string.action_pin) to {
+                vm.setPinned(!vm.isPinned)
+                updateToggleIcons()
+            })
+            add(getString(if (vm.isLocked) R.string.action_unlock else R.string.action_lock) to ::toggleLock)
+            add(getString(R.string.action_delete) to ::deleteCurrentNote)
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.soft_options)
-            .setItems(items) { _, which ->
-                val text = vm.currentText
-                when (which) {
-                    0 -> NoteDialogs.shareText(this, text, includesPrivate = vm.isLocked)
-                    1 -> ClipboardHelper.copy(this, text, sensitive = vm.isLocked)
-                    2 -> {
-                        app.appLock.allowExternalPickerRoundTrip(this)
-                        exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
-                    }
-                    3 -> NoteDialogs.showStats(this, text)
-                    4 -> NoteDialogs.showColorPicker(this, vm.colorLabel) { vm.setColorLabel(it) }
-                    5 -> {
-                        vm.setPinned(!vm.isPinned)
-                        updateToggleIcons()
-                    }
-                    6 -> toggleLock()
-                    7 -> deleteCurrentNote()
-                }
-            }
+            .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
             .show()
+    }
+
+    private fun duplicateCurrentNote() {
+        lifecycleScope.launch {
+            val copyId = try {
+                vm.createDuplicate()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (copyId == null || copyId <= 0L) {
+                Toast.makeText(this@EditorActivity, R.string.save_failed_toast, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            Toast.makeText(this@EditorActivity, R.string.note_duplicated_toast, Toast.LENGTH_SHORT).show()
+            // Forward the result, so deleting the copy still shows the Undo banner in the list
+            startActivity(
+                Intent(this@EditorActivity, EditorActivity::class.java)
+                    .putExtra(EXTRA_NOTE_ID, copyId)
+                    .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+            )
+            finish()
+        }
     }
 
     private fun toggleChecklistAtCursor() {
@@ -574,19 +658,63 @@ class EditorActivity : BaseActivity() {
     }
 
     private fun deleteCurrentNote() {
-        val trashed = vm.discard()
-        Toast.makeText(
-            this,
-            if (trashed) R.string.undo_delete_banner else R.string.draft_discarded,
-            Toast.LENGTH_SHORT
-        ).show()
-        finish()
+        lifecycleScope.launch {
+            val snapshot = try {
+                vm.discardWithSnapshot()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(this@EditorActivity, R.string.save_failed_toast, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            if (snapshot != null) {
+                app.stashEditorTrash(snapshot)
+                setResult(RESULT_NOTE_TRASHED)
+            } else {
+                Toast.makeText(this@EditorActivity, R.string.draft_discarded, Toast.LENGTH_SHORT).show()
+            }
+            finish()
+        }
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.isCtrlPressed) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_Z -> {
+                    val text = if (event.isShiftPressed) vm.redo() else vm.undo()
+                    text?.let(::applyHistoryText)
+                    return true
+                }
+                KeyEvent.KEYCODE_Y -> {
+                    vm.redo()?.let(::applyHistoryText)
+                    return true
+                }
+                KeyEvent.KEYCODE_F -> {
+                    if (isViewMode) toggleViewEditMode()
+                    finder.toggle()
+                    return true
+                }
+                KeyEvent.KEYCODE_E -> {
+                    toggleViewEditMode()
+                    return true
+                }
+                KeyEvent.KEYCODE_S -> {
+                    if (vm.isLoaded) {
+                        vm.flush()
+                        Toast.makeText(this, R.string.saved_status, Toast.LENGTH_SHORT).show()
+                    }
+                    return true
+                }
+            }
+        }
+        return super.onKeyShortcut(keyCode, event)
     }
 
     companion object {
         const val EXTRA_NOTE_ID = "extra_note_id"
         const val EXTRA_INITIAL_TEXT = "extra_initial_text"
         const val EXTRA_START_VOICE = "extra_start_voice"
+        const val RESULT_NOTE_TRASHED = Activity.RESULT_FIRST_USER + 1
         private const val STATE_VIEW_MODE = "state_view_mode"
         private const val STATE_PENDING_VOICE = "state_pending_voice"
     }

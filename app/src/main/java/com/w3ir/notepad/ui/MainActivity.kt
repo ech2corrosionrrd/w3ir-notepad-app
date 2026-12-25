@@ -5,11 +5,15 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -49,6 +53,21 @@ class MainActivity : BaseActivity() {
     private lateinit var selection: SelectionController
     private lateinit var incoming: IncomingContentHandler
     private var undoBannerJob: Job? = null
+
+    private val selectionBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = selection.exit()
+    }
+
+    private val editorLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == EditorActivity.RESULT_NOTE_TRASHED) {
+                app.consumeEditorTrash()?.let { snapshot ->
+                    vm.lastTrashed = listOf(snapshot)
+                    vm.lastTrashJob = null
+                    showUndoBanner()
+                }
+            }
+        }
 
     /** Intent waiting for the lock gate (shared text, opened file, widget/notification target). */
     private var pendingIntent: Intent? = null
@@ -116,7 +135,15 @@ class MainActivity : BaseActivity() {
             launchEditor = ::launchEditor
         )
         setupRecyclerView()
-        selection = SelectionController(this, app, binding, vm, adapter, onTrashed = ::showUndoBanner)
+        selection = SelectionController(
+            activity = this,
+            app = app,
+            binding = binding,
+            vm = vm,
+            adapter = adapter,
+            onTrashed = ::showUndoBanner,
+            onModeChanged = { selectionBackCallback.isEnabled = it }
+        )
         selection.setup()
         setupSearch()
         setupButtons()
@@ -127,11 +154,8 @@ class MainActivity : BaseActivity() {
         pendingIntentHandled = savedInstanceState?.getBoolean(STATE_INTENT_HANDLED, false) ?: false
         if (!pendingIntentHandled) pendingIntent = intent
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (selection.isActive) selection.exit() else finish()
-            }
-        })
+        // Only intercept Back while multi-select is active; otherwise Android's Predictive Back runs
+        onBackPressedDispatcher.addCallback(this, selectionBackCallback)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -289,6 +313,15 @@ class MainActivity : BaseActivity() {
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
+        binding.etSearch.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                WindowCompat.getInsetsController(window, v).hide(WindowInsetsCompat.Type.ime())
+                v.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
         binding.btnClearSearch.setOnClickListener { binding.etSearch.setText("") }
     }
 
@@ -343,7 +376,7 @@ class MainActivity : BaseActivity() {
     // ---- Navigation ---------------------------------------------------------------------
 
     private fun openNewNote(initialText: String? = null, startVoice: Boolean = false) {
-        startActivity(Intent(this, EditorActivity::class.java).apply {
+        editorLauncher.launch(Intent(this, EditorActivity::class.java).apply {
             if (!initialText.isNullOrEmpty()) putExtra(EditorActivity.EXTRA_INITIAL_TEXT, initialText)
             if (startVoice) putExtra(EditorActivity.EXTRA_START_VOICE, true)
         })
@@ -378,7 +411,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun launchEditor(noteId: Long) {
-        startActivity(Intent(this, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_NOTE_ID, noteId))
+        editorLauncher.launch(Intent(this, EditorActivity::class.java).putExtra(EditorActivity.EXTRA_NOTE_ID, noteId))
     }
 
     /** Runs [action] immediately for normal notes, after authentication for private ones. */
@@ -442,38 +475,70 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoteContextMenu(note: NoteEntity) {
-        val items = arrayOf(
-            getString(if (note.isPinned) R.string.action_unpin else R.string.action_pin),
-            getString(if (note.isLocked) R.string.action_unlock else R.string.action_lock),
-            getString(R.string.action_color),
-            getString(R.string.action_share),
-            getString(R.string.action_copy_text),
-            getString(R.string.action_export_txt),
-            getString(R.string.action_select),
-            getString(R.string.action_delete)
+        val entries = listOf<Pair<String, () -> Unit>>(
+            getString(if (note.isPinned) R.string.action_unpin else R.string.action_pin) to {
+                lifecycleScope.launch { app.repository.setPinned(note.id, !note.isPinned) }
+            },
+            getString(if (note.isLocked) R.string.action_unlock else R.string.action_lock) to {
+                toggleLock(note)
+            },
+            getString(R.string.action_color) to {
+                NoteDialogs.showColorPicker(this, note.colorLabel) { index ->
+                    lifecycleScope.launch { app.repository.setColorLabel(note.id, index) }
+                }
+            },
+            getString(R.string.action_share) to {
+                withDecrypted(note) { NoteDialogs.shareText(this, it, includesPrivate = note.isLocked) }
+            },
+            getString(R.string.action_copy_text) to {
+                withDecrypted(note) { ClipboardHelper.copy(this, it, sensitive = note.isLocked) }
+            },
+            getString(R.string.action_duplicate) to {
+                duplicateNote(note)
+            },
+            getString(R.string.action_export_txt) to {
+                withDecrypted(note) { text ->
+                    vm.pendingExportText = text
+                    vm.pendingExportNoteId = note.id
+                    app.appLock.allowExternalPickerRoundTrip(this)
+                    exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
+                }
+            },
+            getString(R.string.action_select) to {
+                selection.enter(note.id)
+            },
+            getString(R.string.action_delete) to {
+                withNoteAccess(note) { trashNoteWithUndo(note) }
+            }
         )
         AlertDialog.Builder(this)
             .setTitle(if (note.isLocked) getString(R.string.locked_note_preview) else note.displayTitle(getString(R.string.empty_note_title)))
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> lifecycleScope.launch { app.repository.setPinned(note.id, !note.isPinned) }
-                    1 -> toggleLock(note)
-                    2 -> NoteDialogs.showColorPicker(this, note.colorLabel) { index ->
-                        lifecycleScope.launch { app.repository.setColorLabel(note.id, index) }
-                    }
-                    3 -> withDecrypted(note) { NoteDialogs.shareText(this, it, includesPrivate = note.isLocked) }
-                    4 -> withDecrypted(note) { ClipboardHelper.copy(this, it, sensitive = note.isLocked) }
-                    5 -> withDecrypted(note) { text ->
-                        vm.pendingExportText = text
-                        vm.pendingExportNoteId = note.id
-                        app.appLock.allowExternalPickerRoundTrip(this)
-                        exportTxtLauncher.launch(BackupManager.datedFileName(NoteDialogs.exportTitle(text), "txt"))
-                    }
-                    6 -> selection.enter(note.id)
-                    7 -> withNoteAccess(note) { trashNoteWithUndo(note) }
-                }
-            }
+            .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
             .show()
+    }
+
+    private fun duplicateNote(note: NoteEntity) = withDecrypted(note) { text ->
+        lifecycleScope.launch {
+            val copyId = withContext(Dispatchers.IO) {
+                runCatching {
+                    app.repository.withWriteLock {
+                        app.repository.saveNote(
+                            id = 0L,
+                            content = text,
+                            isPinned = false,
+                            isLocked = note.isLocked,
+                            colorLabel = note.colorLabel
+                        )
+                    }
+                }.getOrNull()
+            }
+            if (copyId != null && copyId > 0L) {
+                toast(R.string.note_duplicated_toast)
+                launchEditor(copyId)
+            } else {
+                toast(R.string.save_failed_toast)
+            }
+        }
     }
 
     private fun toggleLock(note: NoteEntity) {
@@ -496,6 +561,8 @@ class MainActivity : BaseActivity() {
                 val res = withContext(Dispatchers.IO) { runCatching { app.repository.setLocked(note.id, true) } }
                 if (res.isSuccess) {
                     NoteWidgetProvider.refreshAllWidgets(this@MainActivity)
+                    val appCtx = applicationContext
+                    app.applicationScope.launch { ReminderScheduler.refreshActiveNotifications(appCtx, note.id) }
                     toast(R.string.note_locked_toast)
                 } else {
                     Toast.makeText(this@MainActivity, R.string.save_failed_toast, Toast.LENGTH_LONG).show()
@@ -552,6 +619,23 @@ class MainActivity : BaseActivity() {
             intent.hasExtra(EXTRA_OPEN_NOTE_ID) -> openNoteById(intent.getLongExtra(EXTRA_OPEN_NOTE_ID, 0L))
             else -> incoming.handle(intent)
         }
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.isCtrlPressed) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_N -> {
+                    openNewNote()
+                    return true
+                }
+                KeyEvent.KEYCODE_F -> {
+                    binding.etSearch.requestFocus()
+                    WindowCompat.getInsetsController(window, binding.etSearch).show(WindowInsetsCompat.Type.ime())
+                    return true
+                }
+            }
+        }
+        return super.onKeyShortcut(keyCode, event)
     }
 
     private fun toast(resId: Int) = Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()

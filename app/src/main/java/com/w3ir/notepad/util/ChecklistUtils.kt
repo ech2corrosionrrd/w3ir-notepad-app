@@ -137,4 +137,55 @@ object ChecklistUtils {
             newText to (insertAt + insert.length)
         }
     }
+
+    /** Resets every ticked item (`[x]` / `[✓]`) back to `[ ]` for reusable shopping/packing lists. */
+    fun uncheckAll(content: String): String {
+        if (content.isEmpty()) return content
+        return content.split("\n").joinToString("\n") { rawLine ->
+            val cr = if (rawLine.endsWith('\r')) "\r" else ""
+            val line = rawLine.removeSuffix("\r")
+            val match = CHECKLIST_REGEX.matchEntire(line)
+            if (match != null && (match.groupValues[2].equals("x", ignoreCase = true) || match.groupValues[2] == "✓")) {
+                "${match.groupValues[1]}[ ] ${match.groupValues[3]}$cr"
+            } else {
+                rawLine
+            }
+        }
+    }
+
+    /**
+     * Moves ticked `[x]` items below unticked `[ ]` items within each contiguous checklist block,
+     * keeping headings/paragraphs and relative item order intact.
+     */
+    fun moveCheckedToBottom(content: String): String {
+        if (content.isEmpty()) return content
+        val lines = content.split("\n")
+        val out = ArrayList<String>(lines.size)
+        val unchecked = mutableListOf<String>()
+        val checked = mutableListOf<String>()
+        fun flushBlock() {
+            if (unchecked.isNotEmpty() || checked.isNotEmpty()) {
+                out.addAll(unchecked)
+                out.addAll(checked)
+                unchecked.clear()
+                checked.clear()
+            }
+        }
+        for (rawLine in lines) {
+            val match = CHECKLIST_REGEX.matchEntire(rawLine.removeSuffix("\r"))
+            if (match == null) {
+                flushBlock()
+                out.add(rawLine)
+            } else {
+                val mark = match.groupValues[2]
+                val isDone = mark.equals("x", ignoreCase = true) || mark == "✓"
+                if (isDone) checked.add(rawLine) else unchecked.add(rawLine)
+            }
+        }
+        flushBlock()
+        return out.joinToString("\n")
+    }
+
+    fun canMoveCheckedToBottom(content: String): Boolean =
+        content.isNotEmpty() && moveCheckedToBottom(content) != content
 }

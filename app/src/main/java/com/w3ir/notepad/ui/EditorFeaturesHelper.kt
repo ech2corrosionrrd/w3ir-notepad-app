@@ -146,8 +146,9 @@ object EditorFeaturesHelper {
                 minimumHeight = dp(40)
                 setPadding(0, dp(4), 0, dp(4))
             }
+            var checked = line.isChecked
             val box = TextView(ctx).apply {
-                text = if (line.isChecked) "☑" else "☐"
+                text = if (checked) "☑" else "☐"
                 textSize = fontSizeSp + 2f
                 setTextColor(accentColor)
                 setPadding(0, 0, dp(8), 0)
@@ -155,15 +156,26 @@ object EditorFeaturesHelper {
             val label = TextView(ctx).apply {
                 text = line.displayText
                 textSize = fontSizeSp
-                setTextColor(if (line.isChecked) secondaryColor else primaryColor)
+                setTextColor(if (checked) secondaryColor else primaryColor)
                 setLinkTextColor(accentColor)
                 setLineSpacing(0f, 1.2f)
-                if (line.isChecked) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                if (checked) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             row.addView(box)
             row.addView(label)
-            row.setOnClickListener { onChecklistToggled(line.lineIndex) }
+            row.setOnClickListener {
+                // Update this row in place so a 200-item checklist never tears down the view tree
+                checked = !checked
+                box.text = if (checked) "☑" else "☐"
+                label.setTextColor(if (checked) secondaryColor else primaryColor)
+                label.paintFlags = if (checked) {
+                    label.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                } else {
+                    label.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                }
+                onChecklistToggled(line.lineIndex)
+            }
             if (Linkify.addLinks(label, Linkify.WEB_URLS or Linkify.PHONE_NUMBERS or Linkify.EMAIL_ADDRESSES)) {
                 label.enableLinkLongPress(onLinkLongPress)
                 // The label now takes touches: a tap on its link opens the link (LinkMovementMethod),

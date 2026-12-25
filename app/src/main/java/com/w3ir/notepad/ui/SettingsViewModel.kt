@@ -26,8 +26,6 @@ import kotlinx.coroutines.withContext
  * manual auto-backup run). Results come back as toasts in the app language via [toasts].
  */
 class SettingsViewModel : ViewModel() {
-    /** Holds the password across Activity rotation while the SAF file picker is open. */
-    var pendingBackupPassword: String? = null
     /** ZIP/JSON export: include private notes as plain text (explicit choice, after auth). */
     var exportIncludePrivate: Boolean = false
     /** Non-null while a long backup encryption/decryption runs (survives rotation). */
@@ -95,7 +93,10 @@ class SettingsViewModel : ViewModel() {
         runBusy(R.string.busy_importing) {
             val res = withContext(Dispatchers.IO) {
                 BackupManager.importFromZip(app, uri)
-                    .mapCatching { app.repository.importNotes(it) }
+                    .mapCatching { zip ->
+                        val result = app.repository.importNotes(zip.notes)
+                        result.copy(oversized = result.oversized + zip.oversized)
+                    }
                     .onSuccess { afterImport(app) }
             }
             emitImportOutcome(app, res)
@@ -172,6 +173,7 @@ class SettingsViewModel : ViewModel() {
         val ctx = app.forAppLocale()
         res.onSuccess { r ->
             emitToast(ctx.getString(R.string.import_backup_done, r.imported, r.duplicates))
+            if (r.oversized > 0) emitToast(ctx.getString(R.string.import_oversized_skipped, r.oversized))
             if (importedLocked && r.imported > 0 && !AuthHelper.isAvailable(app, app.prefs)) {
                 emitToast(ctx.getString(R.string.import_locked_no_auth))
             }

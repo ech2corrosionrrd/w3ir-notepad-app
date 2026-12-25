@@ -54,8 +54,8 @@ jobs:
       - name: Lint
         run: ./gradlew lintDebug
 
-      - name: Build APKs
-        run: ./gradlew assembleDebug assembleRelease -PallowDebugSignedRelease
+      - name: Build APKs & AAB
+        run: ./gradlew assembleDebug assembleRelease bundleRelease -PallowDebugSignedRelease
 
       - name: Verify offline-first (no network permissions)
         run: |

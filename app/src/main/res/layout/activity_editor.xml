@@ -389,6 +389,24 @@
         </FrameLayout>
     </ScrollView>
 
+    <!-- Inline #tag autocomplete strip (shown only while typing a #tag matching existing tags) -->
+    <HorizontalScrollView
+        android:id="@+id/editorTagScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/w3irSurface"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/editorTagContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp" />
+    </HorizontalScrollView>
+
     <!-- Bottom Soft-Key Bar -->
     <View
         android:id="@+id/editorSoftKeyDivider"

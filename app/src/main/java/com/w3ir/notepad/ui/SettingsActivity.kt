@@ -20,8 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.w3ir.notepad.R
 import com.w3ir.notepad.databinding.ActivitySettingsBinding
+import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.security.BackupCipher
-import com.w3ir.notepad.security.KeystoreNoteCipher
 import com.w3ir.notepad.util.AppFont
 import com.w3ir.notepad.util.AppTheme
 import com.w3ir.notepad.util.AuthHelper
@@ -41,6 +41,9 @@ class SettingsActivity : BaseActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var vm: SettingsViewModel
     private var busyDialog: AlertDialog? = null
+    private var externalImportHandled = false
+    /** Export file already picked, but the session locked meanwhile: goes on after the gate. */
+    private var pendingExportUri: Uri? = null
 
     private val exportZipLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
@@ -52,43 +55,77 @@ class SettingsActivity : BaseActivity() {
             uri?.let { vm.exportPlaintext(app, it, SettingsViewModel.PlainFormat.JSON) }
         }
 
+    /**
+     * File first, password second: if Android kills our process while the system file picker is in
+     * the foreground on a low-RAM phone, no typed password is lost. Cancelling the password prompt
+     * removes the placeholder SAF just created, but never an existing backup picked to overwrite.
+     */
     private val exportEncryptedLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
-            val password = vm.pendingBackupPassword
-            vm.pendingBackupPassword = null
-            if (uri == null) return@registerForActivityResult
-            if (password.isNullOrEmpty()) {
-                toast(getString(R.string.export_encrypted_failed))
-                return@registerForActivityResult
-            }
-            vm.exportEncrypted(app, uri, password)
+            uri ?: return@registerForActivityResult
+            if (app.prefs.appLockEnabled && !app.appLock.isUnlocked) pendingExportUri = uri
+            else continueEncryptedExport(uri)
         }
+
+    /** The picker may have outlived the unlocked session (or the process): check access again. */
+    private fun continueEncryptedExport(uri: Uri) {
+        val appCtx = applicationContext
+        val dropPlaceholder: () -> Unit = {
+            app.applicationScope.launch(Dispatchers.IO) { BackupManager.deleteIfEmpty(appCtx, uri) }
+        }
+        val askPassword = {
+            SettingsDialogs.showCreateBackupPassword(
+                this,
+                onCancelled = dropPlaceholder,
+                onConfirmed = { password -> vm.exportEncrypted(app, uri, password) }
+            )
+        }
+        if (app.appLock.isUnlocked) askPassword()
+        else runAfterPrivateNotesAuth(onCancel = dropPlaceholder, action = askPassword)
+    }
 
     private val importBackupLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            uri ?: return@registerForActivityResult
-            val appRef = app
-            lifecycleScope.launch {
-                val mime = contentResolver.getType(uri).orEmpty()
-                val isZip = mime.contains("zip") ||
-                    uri.toString().endsWith(".zip", ignoreCase = true) ||
-                    withContext(Dispatchers.IO) { BackupManager.isZipFile(appRef, uri) }
-                if (isZip) {
-                    vm.importZip(appRef, uri)
-                    return@launch
-                }
-                val rawRes = withContext(Dispatchers.IO) { BackupManager.readBackupText(appRef, uri) }
-                rawRes.onFailure { vm.reportImportFailure(appRef, it) }.onSuccess { raw ->
-                    if (BackupCipher.isEncryptedBackup(raw)) {
-                        SettingsDialogs.showEnterPassword(this@SettingsActivity, R.string.import_password_title) { password ->
-                            vm.importEncrypted(appRef, raw, password)
-                        }
-                    } else {
-                        vm.importJson(appRef, raw)
+            uri?.let { handleImportBackupUri(it) }
+        }
+
+    /**
+     * @param external the file was opened from another app, not picked here: plain ZIP/JSON is then
+     * imported only after a confirmation (an encrypted backup already asks for its password).
+     */
+    private fun handleImportBackupUri(uri: Uri, external: Boolean = false) {
+        val appRef = app
+        lifecycleScope.launch {
+            val mime = contentResolver.getType(uri).orEmpty()
+            val isZip = mime.contains("zip") ||
+                uri.toString().endsWith(".zip", ignoreCase = true) ||
+                withContext(Dispatchers.IO) { BackupManager.isZipFile(appRef, uri) }
+            if (isZip) {
+                confirmImport(external) { vm.importZip(appRef, uri) }
+                return@launch
+            }
+            val rawRes = withContext(Dispatchers.IO) { BackupManager.readBackupText(appRef, uri) }
+            rawRes.onFailure { vm.reportImportFailure(appRef, it) }.onSuccess { raw ->
+                if (BackupCipher.isEncryptedBackup(raw)) {
+                    SettingsDialogs.showEnterPassword(this@SettingsActivity, R.string.import_password_title) { password ->
+                        vm.importEncrypted(appRef, raw, password)
                     }
+                } else {
+                    confirmImport(external) { vm.importJson(appRef, raw) }
                 }
             }
         }
+    }
+
+    private fun confirmImport(needed: Boolean, action: () -> Unit) {
+        if (!needed) return action()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.import_external_title)
+            .setMessage(R.string.import_external_message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> action() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 
     private val appLockListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
         onAppLockToggled(isChecked)
@@ -120,7 +157,7 @@ class SettingsActivity : BaseActivity() {
                 onConfirmed = { password ->
                     lifecycleScope.launch {
                         val encryptedPw = withContext(Dispatchers.IO) {
-                            runCatching { KeystoreNoteCipher().encrypt(password) }.getOrNull()
+                            runCatching { app.cipher.encrypt(password) }.getOrNull()
                         }
                         if (encryptedPw == null) {
                             runCatching { contentResolver.releasePersistableUriPermission(uri, flags) }
@@ -151,8 +188,32 @@ class SettingsActivity : BaseActivity() {
         bindCurrentValues()
         bindListeners()
         observeAutoBackupStatus()
+        externalImportHandled = savedInstanceState?.getBoolean(STATE_EXTERNAL_IMPORT_HANDLED, false) ?: false
+        pendingExportUri = savedInstanceState?.getString(STATE_PENDING_EXPORT_URI)?.toUri()
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_SCROLL_TO_BACKUP, false)) {
             binding.settingsScroll.post { binding.settingsScroll.smoothScrollTo(0, binding.tvBackupHeader.top) }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_EXTERNAL_IMPORT_HANDLED, externalImportHandled)
+        outState.putString(STATE_PENDING_EXPORT_URI, pendingExportUri?.toString())
+    }
+
+    override fun onUnlocked() {
+        pendingExportUri?.let { uri ->
+            pendingExportUri = null
+            continueEncryptedExport(uri)
+        }
+        if (externalImportHandled) return
+        if (intent.getBooleanExtra(EXTRA_IMPORT_BACKUP_URI, false)) {
+            val uri = intent.data
+            externalImportHandled = true
+            if (uri != null) {
+                binding.settingsScroll.post { binding.settingsScroll.smoothScrollTo(0, binding.tvBackupHeader.top) }
+                handleImportBackupUri(uri, external = true)
+            }
         }
     }
 
@@ -250,11 +311,8 @@ class SettingsActivity : BaseActivity() {
         }
         binding.btnExportEncrypted.setOnClickListener {
             runAfterPrivateNotesAuth {
-                SettingsDialogs.showCreateBackupPassword(this) { password ->
-                    vm.pendingBackupPassword = password
-                    app.appLock.allowExternalPickerRoundTrip(this)
-                    exportEncryptedLauncher.launch(BackupManager.datedFileName(BACKUP_BASE_NAME, "w3ir"))
-                }
+                app.appLock.allowExternalPickerRoundTrip(this)
+                exportEncryptedLauncher.launch(BackupManager.datedFileName(BACKUP_BASE_NAME, "w3ir"))
             }
         }
         binding.btnImportBackup.setOnClickListener {
@@ -325,8 +383,10 @@ class SettingsActivity : BaseActivity() {
                 app.appLock.markUnlocked()
                 bindAppLockTimeout()
                 updateSecureFlag(requiresUnlock())
-                // The widget hides note text while the app lock is on: redraw it right away
+                // Widget and active notifications hide note text while the app lock is on
                 NoteWidgetProvider.refreshAllWidgets(this)
+                val appCtx = applicationContext
+                app.applicationScope.launch { ReminderScheduler.refreshActiveNotifications(appCtx) }
             },
             onCancel = { setAppLockChecked(!enable) }
         )
@@ -539,6 +599,9 @@ class SettingsActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_SCROLL_TO_BACKUP = "scroll_to_backup"
+        const val EXTRA_IMPORT_BACKUP_URI = "import_backup_uri"
+        private const val STATE_PENDING_EXPORT_URI = "state_pending_export_uri"
+        private const val STATE_EXTERNAL_IMPORT_HANDLED = "state_external_import_handled"
 
         private const val BACKUP_BASE_NAME = "w3ir_notes"
         /** Other apps by the author shown in About (offline, no ads; add SoundFlow once it is public). */

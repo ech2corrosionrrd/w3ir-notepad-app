@@ -29,7 +29,8 @@ class SelectionController(
     private val vm: MainViewModel,
     private val adapter: NoteAdapter,
     /** A batch was moved to the trash: show the Undo banner. */
-    private val onTrashed: () -> Unit
+    private val onTrashed: () -> Unit,
+    private val onModeChanged: (Boolean) -> Unit = {}
 ) {
     val isActive: Boolean get() = vm.selectionMode
 
@@ -86,6 +87,7 @@ class SelectionController(
         adapter.setSelection(vm.selectionMode, vm.selectedNoteIds)
         // In selection mode the right soft key only ends the selection; do not label it "Exit"
         binding.btnSoftRight.setText(if (vm.selectionMode) android.R.string.cancel else R.string.soft_exit)
+        onModeChanged(vm.selectionMode)
     }
 
     private fun selectedNotes(): List<NoteEntity> =

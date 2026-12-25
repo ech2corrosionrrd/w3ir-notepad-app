@@ -45,6 +45,17 @@
                 <data android:scheme="content" android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Open encrypted .w3ir backups directly from file managers / messengers -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="content"
+                    android:host="*"
+                    android:mimeType="*/*"
+                    android:pathPattern=".*\\.w3ir" />
+            </intent-filter>
+
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.w3ir.notepad.W3irApp
+import com.w3ir.notepad.data.NoteEntity
 import com.w3ir.notepad.reminder.ReminderScheduler
 import com.w3ir.notepad.reminder.Repeat
 import com.w3ir.notepad.util.UndoRedoManager
@@ -13,6 +14,7 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,16 +47,22 @@ class EditorViewModel(
         get() = state[KEY_NOTE_ID] ?: 0L
         private set(value) { state[KEY_NOTE_ID] = value }
 
+    private var draftCreatedAt: Long
+        get() = state[KEY_DRAFT_CREATED_AT] ?: 0L
+        set(value) { state[KEY_DRAFT_CREATED_AT] = value }
+
     var isPinned = false; private set
-    var isLocked = false; private set
+    @Volatile var isLocked = false; private set
     var colorLabel = 0; private set
     var reminderAt: Long? = null; private set
     var reminderRepeat: Repeat = Repeat.NONE; private set
     var isLoaded = false; private set
+    var knownTags: List<String> = emptyList(); private set
 
     @Volatile var currentText: String = ""; private set
     @Volatile private var lastSavedText: String = ""
     @Volatile private var discarded = false
+    val isDiscarded: Boolean get() = discarded
 
     private var debounceJob: Job? = null
     private val _saveState = MutableStateFlow(SaveState.SAVED)
@@ -63,7 +71,13 @@ class EditorViewModel(
     /** Loads the note once; later calls (after rotation) are no-ops. */
     suspend fun load(requestedId: Long, seedText: String?): LoadResult {
         if (isLoaded) return LoadResult.OK
-        val id = if (noteId > 0L) noteId else requestedId // restored id wins after process death
+        var id = if (noteId > 0L) noteId else requestedId // restored id wins after process death
+        if (id <= 0L && draftCreatedAt > 0L) {
+            // Reconnect if process died right after onPause's async flush() inserted the new note
+            id = withContext(Dispatchers.IO) {
+                repo.withWriteLock { repo.findActiveNoteIdByCreatedAt(draftCreatedAt) }
+            } ?: 0L
+        }
         if (id > 0L) {
             val note = try {
                 withContext(Dispatchers.IO) { repo.withWriteLock { repo.getNoteDecrypted(id) } }
@@ -71,6 +85,7 @@ class EditorViewModel(
                 return LoadResult.DECRYPT_FAILED
             } ?: return LoadResult.NOT_FOUND
             noteId = note.id
+            draftCreatedAt = 0L
             isPinned = note.isPinned
             isLocked = note.isLocked
             colorLabel = note.colorLabel
@@ -79,12 +94,17 @@ class EditorViewModel(
             currentText = note.content
             lastSavedText = note.content
         } else {
+            if (draftCreatedAt <= 0L) draftCreatedAt = System.currentTimeMillis()
             currentText = seedText.orEmpty()
             lastSavedText = ""
         }
         undoRedo.reset(currentText)
         isLoaded = true
         if (noteId <= 0L && currentText.isNotBlank()) scheduleSave() // shared text: persist right away
+        // Only a typing aid: never delays opening the note
+        viewModelScope.launch {
+            knownTags = runCatching { withContext(Dispatchers.IO) { repo.getActiveTags() } }.getOrDefault(emptyList())
+        }
         return LoadResult.OK
     }
 
@@ -154,8 +174,12 @@ class EditorViewModel(
                 val id = noteId
                 if (id <= 0L && text.isBlank()) return@withWriteLock
                 if (id > 0L && text == lastSavedText) return@withWriteLock
-                val savedId = repo.saveNote(id, text, isPinned, isLocked, colorLabel)
-                withContext(Dispatchers.Main.immediate) { noteId = savedId }
+                val createdOverride = if (id <= 0L) draftCreatedAt else null
+                val savedId = repo.saveNote(id, text, isPinned, isLocked, colorLabel, createdOverride)
+                withContext(Dispatchers.Main.immediate) {
+                    noteId = savedId
+                    draftCreatedAt = 0L
+                }
                 lastSavedText = text
                 changed = true
             }
@@ -194,21 +218,39 @@ class EditorViewModel(
         write { if (noteId > 0L) repo.setColorLabel(noteId, label) }
     }
 
-    fun setLocked(locked: Boolean) {
-        isLocked = locked
-        write {
-            if (noteId > 0L) {
-                repo.setLocked(noteId, locked)
-                NoteWidgetProvider.refreshAllWidgets(app)
+    /**
+     * Changes the lock state only once it is really stored, so the screen never claims a note is
+     * encrypted when it is not (Keystore failure, encrypted form too large). False on failure.
+     */
+    suspend fun setLocked(locked: Boolean): Boolean = app.applicationScope.async {
+        try {
+            repo.withWriteLock {
+                if (discarded) return@withWriteLock false
+                val id = noteId
+                if (id > 0L) repo.setLocked(id, locked)
+                isLocked = locked // a new note takes it on its first save
+                if (id > 0L) {
+                    NoteWidgetProvider.refreshAllWidgets(app)
+                    if (locked) ReminderScheduler.refreshActiveNotifications(app, id)
+                }
+                true
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Changing the lock state failed", e)
+            false
         }
-    }
+    }.await()
 
     /** Persists the note if needed, then stores and schedules the reminder. */
     fun setReminder(triggerAt: Long, repeat: Repeat): Job = write {
         if (noteId <= 0L) {
-            val savedId = repo.saveNote(0L, currentText, isPinned, isLocked, colorLabel)
-            withContext(Dispatchers.Main.immediate) { noteId = savedId }
+            val savedId = repo.saveNote(0L, currentText, isPinned, isLocked, colorLabel, draftCreatedAt)
+            withContext(Dispatchers.Main.immediate) {
+                noteId = savedId
+                draftCreatedAt = 0L
+            }
             lastSavedText = currentText
         }
         repo.setReminder(noteId, triggerAt, repeat)
@@ -229,29 +271,50 @@ class EditorViewModel(
     }
 
     /**
-     * Deletes the note: a saved note goes to the trash, an unsaved new note is simply dropped.
-     * @return true if a saved note was moved to the trash.
+     * Flushes any unsaved edits of the current note and creates a fresh copy (keeping lock state
+     * and colour label, without duplicating reminders or pin).
      */
-    fun discard(): Boolean {
-        debounceJob?.cancel()
-        val wasSaved = noteId > 0L
-        discarded = true
-        app.applicationScope.launch {
-            repo.withWriteLock {
-                val id = noteId
-                if (id > 0L) {
-                    ReminderScheduler.cancel(app, id)
-                    repo.moveToTrash(id)
-                }
+    suspend fun createDuplicate(): Long? = withContext(Dispatchers.IO) {
+        repo.withWriteLock {
+            val text = currentText
+            if (text.isBlank() && noteId <= 0L) return@withWriteLock null
+            if (noteId > 0L && text != lastSavedText && !discarded) {
+                repo.saveNote(noteId, text, isPinned, isLocked, colorLabel)
+                lastSavedText = text
             }
-            NoteWidgetProvider.refreshAllWidgets(app)
+            repo.saveNote(0L, text, isPinned = false, isLocked = isLocked, colorLabel = colorLabel)
         }
-        return wasSaved
+    }
+
+    /**
+     * Moves a saved note to the trash and returns its pre-trash snapshot so MainActivity can offer
+     * the 7-second Undo banner (restoring pin and reminders). Returns null for an unsaved draft.
+     */
+    suspend fun discardWithSnapshot(): NoteEntity? {
+        debounceJob?.cancel()
+        discarded = true
+        // In the application scope: closing or rotating the screen must not stop the move half-way
+        return app.applicationScope.async(Dispatchers.IO) {
+            try {
+                repo.withWriteLock {
+                    val id = noteId
+                    if (id <= 0L) return@withWriteLock null
+                    val existing = repo.getNoteById(id)
+                    repo.moveToTrash(id)
+                    ReminderScheduler.cancel(app, id)
+                    existing?.takeIf { !it.isDeleted }
+                }.also { NoteWidgetProvider.refreshAllWidgets(app) }
+            } catch (e: Exception) {
+                discarded = false // still an ordinary note: keep saving its edits
+                throw e
+            }
+        }.await()
     }
 
     companion object {
         private const val TAG = "EditorViewModel"
         private const val KEY_NOTE_ID = "note_id"
+        private const val KEY_DRAFT_CREATED_AT = "draft_created_at"
         const val AUTOSAVE_DEBOUNCE_MS = 250L
     }
 }

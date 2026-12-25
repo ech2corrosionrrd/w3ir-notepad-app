@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System-theme widget palette in dark mode (AMOLED Black) -->
+    <color name="widget_sys_bg">@color/amoled_bg</color>
+    <color name="widget_sys_header_bg">@color/amoled_header_bg</color>
+    <color name="widget_sys_header_text">@color/amoled_header_text</color>
+    <color name="widget_sys_text_primary">@color/amoled_text_primary</color>
+</resources>

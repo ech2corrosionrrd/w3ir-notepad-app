@@ -1,14 +1,48 @@
 package com.w3ir.notepad
 
 import com.w3ir.notepad.data.NoteEntity
+import com.w3ir.notepad.data.NoteRepository
 import com.w3ir.notepad.util.BackupManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class BackupFormatTest {
+
+    private fun zipOf(vararg entries: Pair<String, ByteArray>) = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { zos ->
+            entries.forEach { (name, bytes) ->
+                zos.putNextEntry(ZipEntry(name))
+                zos.write(bytes)
+                zos.closeEntry()
+            }
+        }
+    }.toByteArray().inputStream()
+
+    @Test
+    fun zip_oversizedEntry_isSkipped_andTheRestImports() {
+        val zip = zipOf(
+            "a.txt" to "перша".toByteArray(),
+            "huge.txt" to ByteArray(NoteRepository.MAX_STORED_BYTES + 1) { 'x'.code.toByte() },
+            "over-1mb.txt" to ByteArray(1_500_000) { 'y'.code.toByte() },
+            "b.txt" to "друга".toByteArray()
+        )
+        val res = BackupManager.readZipNotes(zip)
+        assertEquals(1, res.oversized)
+        assertEquals(listOf(5, 1_500_000, 5), res.notes.map { it.content.length })
+        assertEquals("друга", res.notes.last().content)
+    }
+
+    @Test
+    fun zip_skippedBytes_stillCountAgainstTheTotalLimit() {
+        val bomb = zipOf("bomb.txt" to ByteArray(65 * 1024 * 1024))
+        assertTrue(runCatching { BackupManager.readZipNotes(bomb) }.exceptionOrNull() is BackupManager.TooLargeException)
+    }
 
     @Test
     fun json_roundTrip_keepsAllMetadata() {

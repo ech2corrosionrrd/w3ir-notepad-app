@@ -59,4 +59,18 @@ class UndoRedoManagerTest {
         assertEquals("ab", mgr.undo())
         assertEquals("a", mgr.undo())
     }
+
+    @Test
+    fun maxTotalChars_evictsOldestSnapshotsButKeepsAtLeastOneStep() {
+        val mgr = UndoRedoManager(maxHistory = 100, maxTotalChars = 1_000)
+        val chunk = "x".repeat(400)
+        mgr.reset(chunk)
+        mgr.onTextChanged("$chunk-1", isAtomic = true)
+        mgr.onTextChanged("$chunk-2", isAtomic = true)
+        mgr.onTextChanged("$chunk-3", isAtomic = true)
+        // 3 snapshots (~1200 chars) exceed 1000-char cap: oldest snapshot was evicted, recent ones remain
+        assertEquals("$chunk-2", mgr.undo())
+        assertEquals("$chunk-1", mgr.undo())
+        assertNull(mgr.undo())
+    }
 }

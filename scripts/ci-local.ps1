@@ -10,7 +10,9 @@
     4. Release з R8             (assembleRelease)
     5. Без мережевих дозволів   (aapt dump permissions по release-APK: offline-first з ТЗ)
   -Fast лишає кроки 1–3, -ReleaseOnly — лише 4–5 (так їх викликає ~/.ci-local/ci.js).
-  -Instrumented додає інструментальні тести на підключеному пристрої або на AVD з -Avd.
+  -Instrumented додає інструментальні тести, лише на емуляторі: уже запущеному або з -Avd.
+  З підключеним телефоном вони не стартують: Gradle при іншому підписі видаляє встановлений
+  додаток разом із нотатками (сталося 25.12.2026).
 
 .EXAMPLE
   .\scripts\ci-local.ps1 -Fast
@@ -21,7 +23,7 @@ param(
   [switch]$Fast,
   [switch]$ReleaseOnly,
   [switch]$Instrumented,
-  # AVD, який підняти без вікна для -Instrumented. Без нього береться вже підключений пристрій.
+  # AVD, який підняти без вікна для -Instrumented. Без нього береться вже запущений емулятор.
   [string]$Avd
 )
 
@@ -94,7 +96,7 @@ try {
 
   if (-not $Fast) {
     # -PallowDebugSignedRelease: check R8/minification without the real key (not publishable)
-    Invoke-Step 'Release build (R8)' { .\gradlew.bat assembleRelease -PallowDebugSignedRelease }
+    Invoke-Step 'Release build (R8 APK + AAB)' { .\gradlew.bat assembleRelease bundleRelease -PallowDebugSignedRelease }
 
     Invoke-Step 'Без мережевих дозволів (offline-first)' {
       $sdk = Get-SdkDir
@@ -127,7 +129,16 @@ try {
         $global:LASTEXITCODE = 0
       }
     }
-    Invoke-Step 'Інструментальні тести' { .\gradlew.bat connectedDebugAndroidTest }
+    Invoke-Step 'Інструментальні тести' {
+      $serials = @(& $script:adbExe devices | Select-String '^(\S+)\s+\S+' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Where-Object { $_ -ne 'List' })
+      $physical = @($serials | Where-Object { $_ -notlike 'emulator-*' })
+      if ($physical.Count) { throw "Підключено фізичний пристрій ($($physical.Count)). Відʼєднайте його: тести видалили б з нього додаток і нотатки." }
+      if (-not $serials.Count) { throw 'Немає запущеного емулятора: додайте -Avd <назва>.' }
+      # Pinned to the emulator even if a phone gets plugged in while Gradle is building
+      $previousSerial = $env:ANDROID_SERIAL
+      $env:ANDROID_SERIAL = $serials[0]
+      try { .\gradlew.bat connectedDebugAndroidTest } finally { $env:ANDROID_SERIAL = $previousSerial }
+    }
   }
 
   Write-Summary

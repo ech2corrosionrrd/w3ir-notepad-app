@@ -2,7 +2,9 @@ package com.w3ir.notepad.util
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.w3ir.notepad.data.NoteEntity
+import com.w3ir.notepad.data.NoteRepository
 import com.w3ir.notepad.security.BackupCipher
 import org.json.JSONArray
 import org.json.JSONObject
@@ -26,13 +28,19 @@ import java.util.zip.ZipOutputStream
  */
 object BackupManager {
 
-    const val MAX_TXT_MB = 5
-    private const val MAX_TXT_BYTES = MAX_TXT_MB * 1024 * 1024
+    /** Limit for one .txt; even encrypted (Base64) it stays under [NoteRepository.MAX_STORED_BYTES]. */
+    const val MAX_TXT_MB = 1
+    const val MAX_TXT_BYTES = MAX_TXT_MB * 1024 * 1024
+    /** Typing limit in the editor. A longer imported note still opens and can be edited or shortened. */
+    const val MAX_NOTE_CHARS = 500_000
     private const val MAX_JSON_BYTES = 64 * 1024 * 1024
     private const val MAX_ZIP_ENTRIES = 20_000
     /** All entries together: a huge or malicious archive must not exhaust memory. */
     private const val MAX_ZIP_TOTAL_MB = 64
     private const val JSON_FORMAT_VERSION = 3
+
+    /** Notes read from a ZIP, plus how many entries were left out as too large for one note. */
+    class ZipNotes(val notes: List<NoteEntity>, val oversized: Int)
 
     class TooLargeException(val limitMb: Int) : IOException("File exceeds $limitMb MB")
 
@@ -102,6 +110,20 @@ object BackupManager {
         notes.size
     }
 
+    /**
+     * Removes the placeholder the system picker created for a cancelled export. The user may have
+     * picked an existing backup to overwrite instead, so anything not provably empty is kept.
+     */
+    fun deleteIfEmpty(context: Context, uri: Uri) {
+        if (isEmptyFile(context, uri)) {
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+        }
+    }
+
+    fun isEmptyFile(context: Context, uri: Uri): Boolean = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { it.read() == -1 } ?: false
+    }.getOrDefault(false)
+
     fun readBackupText(context: Context, uri: Uri): Result<String> = runCatching {
         context.contentResolver.openInputStream(uri)?.use {
             decodeText(it.readLimited(MAX_JSON_BYTES))
@@ -132,33 +154,56 @@ object BackupManager {
     fun importFromJson(context: Context, uri: Uri): Result<List<NoteEntity>> =
         readBackupText(context, uri).mapCatching { parseJsonBackup(it) }
 
-    fun importFromZip(context: Context, uri: Uri): Result<List<NoteEntity>> = runCatching {
-        val now = System.currentTimeMillis()
-        val imported = mutableListOf<NoteEntity>()
-        context.contentResolver.openInputStream(uri)?.use { rawIn ->
-            ZipInputStream(BufferedInputStream(rawIn)).use { zis ->
-                var entry = zis.nextEntry
-                var count = 0
-                var totalBytes = 0L
-                while (entry != null) {
-                    if (++count > MAX_ZIP_ENTRIES) error("Too many entries")
-                    if (!entry.isDirectory && entry.name.endsWith(".txt", ignoreCase = true)) {
-                        val bytes = zis.readLimited(MAX_TXT_BYTES)
-                        totalBytes += bytes.size
-                        if (totalBytes > MAX_ZIP_TOTAL_MB * 1024L * 1024L) throw TooLargeException(MAX_ZIP_TOTAL_MB)
-                        val content = decodeText(bytes)
-                        val time = entry.time.takeIf { it > 0L } ?: now
-                        imported.add(NoteEntity(content = content, createdAt = time, updatedAt = time))
-                    }
-                    zis.closeEntry()
-                    entry = zis.nextEntry
-                }
-            }
-        } ?: error("Cannot open ZIP")
-        imported
+    fun importFromZip(context: Context, uri: Uri): Result<ZipNotes> = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { readZipNotes(it) } ?: error("Cannot open ZIP")
     }
 
     // ---- Pure (unit-tested) ----------------------------------------------------------------
+
+    /** Reads every .txt entry; one oversized entry is counted and skipped, the rest still imports. */
+    fun readZipNotes(input: InputStream, now: Long = System.currentTimeMillis()): ZipNotes {
+        val notes = mutableListOf<NoteEntity>()
+        var oversized = 0
+        ZipInputStream(BufferedInputStream(input)).use { zis ->
+            var entry = zis.nextEntry
+            var count = 0
+            var budget = MAX_ZIP_TOTAL_MB * 1024L * 1024L
+            while (entry != null) {
+                if (++count > MAX_ZIP_ENTRIES) error("Too many entries")
+                if (!entry.isDirectory && entry.name.endsWith(".txt", ignoreCase = true)) {
+                    val (bytes, size) = zis.readEntry(NoteRepository.MAX_STORED_BYTES, budget)
+                    budget -= size
+                    if (bytes == null) {
+                        oversized++
+                    } else {
+                        val time = entry.time.takeIf { it > 0L } ?: now
+                        notes.add(NoteEntity(content = decodeText(bytes), createdAt = time, updatedAt = time))
+                    }
+                }
+                zis.closeEntry()
+                entry = zis.nextEntry
+            }
+        }
+        return ZipNotes(notes, oversized)
+    }
+
+    /**
+     * Entry bytes (null when longer than [maxBytes]) and the full unpacked size. Skipped bytes also
+     * count against [budget], so a decompression bomb still stops the import.
+     */
+    private fun ZipInputStream.readEntry(maxBytes: Int, budget: Long): Pair<ByteArray?, Long> {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        var total = 0L
+        while (true) {
+            val n = read(buf)
+            if (n < 0) break
+            total += n
+            if (total > budget) throw TooLargeException(MAX_ZIP_TOTAL_MB)
+            if (total <= maxBytes) out.write(buf, 0, n)
+        }
+        return (if (total <= maxBytes) out.toByteArray() else null) to total
+    }
 
     fun toJsonBackup(notes: List<NoteEntity>, exportedAt: Long = System.currentTimeMillis()): String {
         val arr = JSONArray()

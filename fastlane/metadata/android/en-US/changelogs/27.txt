@@ -1,0 +1,4 @@
+• Reusable checklists: uncheck all items or move checked items to the bottom in one tap
+• Inline #tag suggestions while typing, note duplication, and direct opening of .w3ir backups
+• Reconfigurable home-screen widget with ☐/☑ checkboxes and automatic day/night theme
+• Smaller APK (locale resource trimming, F-Droid-clean build) and stability refinements

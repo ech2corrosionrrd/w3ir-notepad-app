@@ -28,6 +28,26 @@ object TextUtils {
             .toList()
     }
 
+    /**
+     * If [cursor] sits right at the end of a `#` or `#prefix` token (preceded by start-of-text or
+     * whitespace), returns `(hashStartIndex, normalizedLowercasePrefix)` for inline tag completion.
+     */
+    fun tagPrefixBeforeCursor(text: String, cursor: Int): Pair<Int, String>? {
+        if (cursor !in 1..text.length) return null
+        if (cursor < text.length && isTagBodyChar(text[cursor])) return null
+        var idx = cursor - 1
+        var len = 0
+        while (idx >= 0 && isTagBodyChar(text[idx])) {
+            if (++len > 32) return null
+            idx--
+        }
+        if (idx < 0 || text[idx] != '#') return null
+        if (idx > 0 && !text[idx - 1].isWhitespace()) return null
+        return idx to text.substring(idx, cursor).lowercase(Locale.ROOT)
+    }
+
+    private fun isTagBodyChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_' || c == '-'
+
     /** A checklist box at the start of a line ("[ ]", "[x]", "[✓]", optionally after "- " / "* "). */
     private val CHECKBOX_MARKER = Regex("""(?m)^(\s*(?:[-*]\s+)?)\[[ xX✓]]""")
 
@@ -100,6 +120,13 @@ object TextUtils {
     }
 
     private val CHECKBOX_PRETTY = Regex("""^((?:[-*]\s+)?)\[([ xX✓])]""")
+    private val CHECKBOX_PRETTY_MULTILINE = Regex("""(?m)^(\s*(?:[-*]\s+)?)\[([ xX✓])]""")
+
+    /** Replaces plain-text `[ ]` / `[x]` line prefixes with `☐` / `☑` for read-only previews (widget). */
+    fun prettifyCheckboxes(text: String): String =
+        CHECKBOX_PRETTY_MULTILINE.replace(text) { m ->
+            m.groupValues[1] + if (m.groupValues[2] == " ") "☐" else "☑"
+        }
 
     fun highlightQuery(
         text: String,

@@ -58,4 +58,10 @@
     <color name="label_amber">#D97706</color>
     <color name="label_red">#DC2626</color>
     <color name="label_purple">#7C3AED</color>
+
+    <!-- System-theme widget palette (Light = Classic; overridden in values-night = AMOLED) -->
+    <color name="widget_sys_bg">@color/classic_bg</color>
+    <color name="widget_sys_header_bg">@color/classic_header_bg</color>
+    <color name="widget_sys_header_text">@color/classic_header_text</color>
+    <color name="widget_sys_text_primary">@color/classic_text_primary</color>
 </resources>

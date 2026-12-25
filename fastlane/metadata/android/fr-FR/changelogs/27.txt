@@ -1,0 +1,4 @@
+• Listes réutilisables : tout décocher ou déplacer les éléments cochés en bas
+• Suggestions de #tags à la saisie, duplication de note et ouverture directe des sauvegardes .w3ir
+• Widget avec cases ☐/☑, changement de note par appui long et thème sombre automatique
+• APK plus léger et améliorations de stabilité et de confidentialité des notifications

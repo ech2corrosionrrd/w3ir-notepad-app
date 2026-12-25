@@ -9,7 +9,7 @@ import com.w3ir.notepad.R
 import com.w3ir.notepad.W3irApp
 import com.w3ir.notepad.data.NoteEntity
 import com.w3ir.notepad.security.BackupCipher
-import com.w3ir.notepad.security.KeystoreNoteCipher
+import com.w3ir.notepad.security.NoteCipher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,9 +64,9 @@ object AutoBackupManager {
      * Lets the user confirm they wrote the auto-backup password down correctly. Compares with the
      * Keystore-encrypted copy the app keeps for automatic runs, so no backup file is read.
      */
-    fun checkPassword(app: W3irApp, typed: String): PasswordCheck {
+    fun checkPassword(app: W3irApp, typed: String, cipher: NoteCipher = app.cipher): PasswordCheck {
         val enc = app.prefs.autoBackupPasswordEnc ?: return PasswordCheck.UNREADABLE
-        val stored = runCatching { KeystoreNoteCipher().decrypt(enc) }.getOrNull()
+        val stored = runCatching { cipher.decrypt(enc) }.getOrNull()
             ?: return PasswordCheck.UNREADABLE
         return if (passwordsMatch(stored, typed)) PasswordCheck.MATCH else PasswordCheck.MISMATCH
     }
@@ -223,7 +223,7 @@ object AutoBackupManager {
                 return@runCatching Outcome(0, backup.skippedLocked, ran = false)
             }
 
-            val password = KeystoreNoteCipher().decrypt(encPw)
+            val password = app.cipher.decrypt(encPw)
             val encrypted = BackupCipher.encrypt(BackupManager.toJsonBackup(backup.notes, exportedAt = now), password)
 
             val treeUri = treeUriStr.toUri()

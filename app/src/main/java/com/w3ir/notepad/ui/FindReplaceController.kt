@@ -20,7 +20,8 @@ class FindReplaceController(
     private val context: Context,
     private val binding: ActivityEditorBinding,
     private val currentText: () -> String,
-    private val applyEdit: (text: String, cursor: Int?) -> Unit
+    private val applyEdit: (text: String, cursor: Int?) -> Unit,
+    private val onOpenChanged: (Boolean) -> Unit = {}
 ) {
     private var matches: List<Int> = emptyList()
     private var currentIndex: Int = -1
@@ -46,6 +47,7 @@ class FindReplaceController(
     fun toggle() {
         if (!isOpen) {
             binding.findReplaceBar.visibility = View.VISIBLE
+            onOpenChanged(true)
             binding.etFindQuery.requestFocus()
             refresh(jumpToFirst = false)
         } else {
@@ -58,8 +60,10 @@ class FindReplaceController(
         if (isOpen) refresh(jumpToFirst = false, scroll = false)
     }
 
-    private fun close() {
+    fun close() {
+        if (!isOpen) return
         binding.findReplaceBar.visibility = View.GONE
+        onOpenChanged(false)
         clearHighlights()
         binding.etContent.requestFocus()
     }

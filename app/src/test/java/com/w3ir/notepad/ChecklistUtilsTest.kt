@@ -80,4 +80,24 @@ class ChecklistUtilsTest {
         // Plain line does not trigger auto-checklist
         assertEquals(null, ChecklistUtils.continueChecklistOnNewline("Звичайний рядок\n", 15))
     }
+
+    @Test
+    fun uncheckAll_resetsCheckedItemsAndPreservesFormatting() {
+        val text = "Покупки\n[x] Молоко\n  - [X] Хліб\r\n[✓] Сир\n[ ] Вода\nЗвичайний текст"
+        val expected = "Покупки\n[ ] Молоко\n  - [ ] Хліб\r\n[ ] Сир\n[ ] Вода\nЗвичайний текст"
+        assertEquals(expected, ChecklistUtils.uncheckAll(text))
+    }
+
+    @Test
+    fun moveCheckedToBottom_sortsEachContiguousSectionIndependently() {
+        val text = "АТБ:\n[x] Хліб\n[ ] Молоко\n[x] Кава\n[ ] Сир\n\nАптека:\n[x] Бинт\n[ ] Пластир"
+        assertTrue(ChecklistUtils.canMoveCheckedToBottom(text))
+        val moved = ChecklistUtils.moveCheckedToBottom(text)
+        assertEquals(
+            "АТБ:\n[ ] Молоко\n[ ] Сир\n[x] Хліб\n[x] Кава\n\nАптека:\n[ ] Пластир\n[x] Бинт",
+            moved
+        )
+        // Idempotent: once checked items are already at the bottom, nothing left to move
+        assertFalse(ChecklistUtils.canMoveCheckedToBottom(moved))
+    }
 }

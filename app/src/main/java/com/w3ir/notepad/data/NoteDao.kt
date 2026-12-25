@@ -33,6 +33,12 @@ interface NoteDao {
     @Query("SELECT id FROM notes WHERE isDeleted = 0 AND isLocked = 0 AND content = :content LIMIT 1")
     suspend fun findActiveUnlockedIdByContent(content: String): Long?
 
+    @Query("SELECT id FROM notes WHERE isDeleted = 0 AND createdAt = :createdAt LIMIT 1")
+    suspend fun findActiveIdByCreatedAt(createdAt: Long): Long?
+
+    @Query("SELECT DISTINCT tags FROM notes WHERE isDeleted = 0 AND tags != ''")
+    suspend fun getActiveTagStrings(): List<String>
+
     @Insert
     suspend fun insert(note: NoteEntity): Long
 

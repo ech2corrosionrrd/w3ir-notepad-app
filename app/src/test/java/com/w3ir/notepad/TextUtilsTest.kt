@@ -130,4 +130,24 @@ class TextUtilsTest {
         assertEquals("new", TextUtils.appendSharedText("   ", "new"))
         assertEquals("keep", TextUtils.appendSharedText("keep", "\n"))
     }
+
+    @Test
+    fun prettifyCheckboxes_replacesLineStartMarkersOnly() {
+        val raw = "Покупки\n[ ] молоко\n  - [x] хліб\n* [✓] кава\nтекст [x] всередині"
+        assertEquals(
+            "Покупки\n☐ молоко\n  - ☑ хліб\n* ☑ кава\nтекст [x] всередині",
+            TextUtils.prettifyCheckboxes(raw)
+        )
+    }
+
+    @Test
+    fun tagPrefixBeforeCursor_detectsInlineTagOnlyAfterStartOrWhitespace() {
+        assertEquals(0 to "#", TextUtils.tagPrefixBeforeCursor("#", 1))
+        assertEquals(7 to "#роб", TextUtils.tagPrefixBeforeCursor("Купити #Роб", 11))
+        assertEquals(7 to "#роб", TextUtils.tagPrefixBeforeCursor("Купити #роб зараз", 11))
+        // Cursor inside a word or URL fragment must not trigger tag suggestions
+        assertEquals(null, TextUtils.tagPrefixBeforeCursor("Купити #робота", 10))
+        assertEquals(null, TextUtils.tagPrefixBeforeCursor("https://example.com/#sec", 24))
+        assertEquals(null, TextUtils.tagPrefixBeforeCursor("C#", 2))
+    }
 }

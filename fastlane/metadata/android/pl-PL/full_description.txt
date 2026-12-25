@@ -8,15 +8,16 @@ PISZ BEZ PRZESZKÓD
 • Pierwszy wiersz staje się tytułem, bez osobnego pola
 • Autozapis podczas pisania, Cofnij/Ponów, znajdź i zamień
 • Licznik znaków i słów, wstawianie daty i godziny
-• Listy kontrolne [ ] / [x], które kontynuują się po Enter
+• Listy kontrolne [ ] / [x] z kontynuacją po Enter, odznaczaniem wszystkich i przenoszeniem zaznaczonych na dół
+• Podpowiedzi istniejących #tagów podczas pisania
 • Dyktowanie do tekstu bez uprawnienia do mikrofonu
 • Wklejanie zawsze jako czysty tekst
 
 PROSTA ORGANIZACJA
-• Przypinanie ważnych notatek na górze
-• #tagi i kolorowe etykiety z filtrowaniem
-• Natychmiastowe wyszukiwanie z podświetleniem
-• Zaznaczanie wielu: przypnij, oznacz kolorem lub usuń kilka notatek naraz, z Cofnij
+• Przypinanie ważnych notatek na górze i duplikowanie szablonów
+• #tagi, kolorowe etykiety i filtr „☐ Otwarte zadania”
+• Natychmiastowe wyszukiwanie tekstu, #tagu lub daty (3.12, 3.12.2026) z podświetleniem
+• Zaznaczanie wielu: przypnij, oznacz kolorem, udostępnij lub usuń kilka notatek naraz, z Cofnij
 • Kosz przechowuje usunięte notatki przez 30 dni
 
 OCHRONA TEGO, CO WAŻNE
@@ -26,13 +27,13 @@ OCHRONA TEGO, CO WAŻNE
 • Zrzuty ekranu chronionej treści są zablokowane
 
 KOPIA ZAPASOWA BEZ CHMURY
-• Szyfrowana kopia .w3ir z Twoim hasłem
+• Szyfrowana kopia .w3ir z Twoim hasłem (otwierana bezpośrednio z menedżera plików)
 • Automatyczna szyfrowana kopia do wybranego folderu, z ostatnimi 3–20 kopiami
 • Eksport i import .txt, ZIP i JSON, format rozpoznawany automatycznie
 • Nieudana kopia nigdy nie przechodzi bez echa: aplikacja pokazuje przyczynę
 
 PRZYPOMNIENIA
-• Jednorazowe lub cykliczne: codziennie, co tydzień, co miesiąc, co rok (urodziny, rocznice)
+• Jednorazowe lub cykliczne: codziennie, co tydzień, co miesiąc, co rok (urodziny, rocznice); odkładanie o 15 min, 1 godz. lub do jutra z powiadomienia
 • 31. dzień staje się ostatnim dniem krótszego miesiąca, 29 lutego — 28 lutego; godzina nie przesuwa się przy zmianie czasu
 • Przypomnienia wracają po ponownym uruchomieniu i zmianie strefy czasowej
 
@@ -40,13 +41,13 @@ WYGLĄD RETRO
 • Motywy: Klasyczny jasny, Monochromatyczny LCD (zielonoszary ekran), AMOLED Black lub jak w systemie
 • Czcionki: pikselowa retro, o stałej szerokości lub systemowa
 • Opcjonalne klawisze funkcyjne na dole, jak w klasycznym telefonie
-• Widżet na ekranie głównym z wybraną notatką
+• Widżet na ekranie głównym z łatwą zmianą wybranej notatki
 
 A TAKŻE
-• Udostępnij tekst z dowolnej aplikacji prosto do nowej notatki
+• Udostępnij tekst do nowej lub istniejącej notatki albo wybierz „Do notatki W3ir” na zaznaczonym tekście
 • Linki, numery telefonów i e-maile są klikalne w trybie podglądu
 • Skróty na ikonie: Nowa notatka, Podyktuj notatkę
 • 7 języków: angielski, ukraiński, polski, niemiecki, hiszpański, francuski, portugalski (Brazylia)
 • Wbudowana Pomoc wyjaśnia każdą funkcję i działanie ochrony
 
-Mała (około 1,4 MB), Android 8.0 i nowsze.
+Mała (około 1,1 MB), Android 8.0 i nowsze.

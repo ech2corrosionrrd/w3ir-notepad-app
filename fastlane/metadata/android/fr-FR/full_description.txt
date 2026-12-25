@@ -8,15 +8,16 @@ L'application n'a même pas l'autorisation Internet. Pas de compte, pas de publi
 • La première ligne devient le titre, pas de champ séparé
 • Enregistrement automatique pendant la saisie, Annuler/Rétablir, rechercher et remplacer
 • Compteur de caractères et de mots, insertion de la date et de l'heure
-• Listes de contrôle [ ] / [x] qui continuent avec Entrée
+• Listes de contrôle [ ] / [x] avec Entrée, tout décocher et déplacer les cochés en bas
+• Suggestions des #tags existants pendant la saisie
 • Dictée en texte, sans autorisation du micro
 • Le collage arrive toujours en texte brut
 
 ORGANISEZ SIMPLEMENT
-• Épinglez les notes importantes en haut
-• #tags et repères de couleur avec filtre
-• Recherche instantanée avec correspondances surlignées
-• Sélection multiple : épinglez, colorez ou supprimez plusieurs notes à la fois, avec Annuler
+• Épinglez les notes importantes en haut et dupliquez vos modèles
+• #tags, repères de couleur et filtre « ☐ Tâches ouvertes »
+• Recherche instantanée par texte, #tag ou date (3.12, 3.12.2026) avec surlignage
+• Sélection multiple : épinglez, colorez, partagez ou supprimez plusieurs notes à la fois, avec Annuler
 • La corbeille conserve les notes supprimées 30 jours
 
 PROTÉGEZ L'ESSENTIEL
@@ -26,13 +27,13 @@ PROTÉGEZ L'ESSENTIEL
 • Les captures d'écran du contenu protégé sont bloquées
 
 SAUVEGARDE SANS CLOUD
-• Sauvegarde chiffrée .w3ir avec votre propre mot de passe
+• Sauvegarde chiffrée .w3ir avec votre mot de passe (ouvrable d'un simple toucher)
 • Sauvegarde chiffrée automatique dans le dossier de votre choix, en gardant les 3 à 20 dernières
 • Export et import .txt, ZIP et JSON ; le format est détecté automatiquement
 • Un échec de sauvegarde n'est jamais silencieux : l'application en affiche la cause
 
 RAPPELS
-• Uniques ou récurrents : quotidiens, hebdomadaires, mensuels, annuels (anniversaires)
+• Uniques ou récurrents : quotidiens, hebdomadaires, mensuels, annuels (anniversaires) ; report de 15 min, 1 h ou à demain depuis la notification
 • Le 31 devient le dernier jour des mois courts, le 29 février le 28 ; l'heure reste la même au changement d'heure
 • Les rappels reviennent après un redémarrage ou un changement de fuseau horaire
 
@@ -40,13 +41,13 @@ LOOK RÉTRO
 • Thèmes : Classique clair, LCD monochrome (écran gris-vert), AMOLED Black ou comme le système
 • Polices : pixel rétro, à chasse fixe ou système
 • Touches programmables en bas, au choix, comme sur un téléphone classique
-• Widget d'écran d'accueil avec la note de votre choix
+• Widget d'écran d'accueil reconfigurable avec la note de votre choix
 
 ET AUSSI
-• Partagez du texte depuis n'importe quelle application vers une nouvelle note
+• Partagez du texte vers une nouvelle note ou à la fin d'une existante, ou choisissez « Vers une note W3ir » sur du texte sélectionné
 • Liens, numéros et e-mails sont cliquables en mode Lecture
 • Raccourcis sur l'icône : Nouvelle note, Dicter une note
 • 7 langues : anglais, ukrainien, polonais, allemand, espagnol, français, portugais (Brésil)
 • L'aide intégrée explique chaque fonction et le fonctionnement de la protection
 
-Légère (environ 1,4 Mo), Android 8.0 et versions ultérieures.
+Légère (environ 1,1 Mo), Android 8.0 et versions ultérieures.

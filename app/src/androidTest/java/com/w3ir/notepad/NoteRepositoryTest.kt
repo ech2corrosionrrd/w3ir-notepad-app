@@ -5,8 +5,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.w3ir.notepad.data.AppDatabase
 import com.w3ir.notepad.data.NoteEntity
 import com.w3ir.notepad.data.NoteRepository
+import com.w3ir.notepad.data.NoteTooLargeException
 import com.w3ir.notepad.reminder.Repeat
 import com.w3ir.notepad.security.KeystoreNoteCipher
+import com.w3ir.notepad.util.BackupManager
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,6 +60,49 @@ class NoteRepositoryTest {
         assertTrue(stored.isLocked)
         assertTrue(cipher.isEncrypted(stored.content))
         assertEquals("v2 secret", repo.getNoteDecrypted(id)!!.content)
+    }
+
+    @Test
+    fun importingAnOversizedNote_skipsIt_andTheListStaysReadable() = runBlocking {
+        val huge = "x".repeat(NoteRepository.MAX_STORED_BYTES + 1)
+        // Fits as plain text, but not once encrypted and Base64-encoded
+        val hugeWhenLocked = "y".repeat(NoteRepository.MAX_STORED_BYTES - 10)
+        val largest = "z".repeat(NoteRepository.MAX_STORED_BYTES)
+        val result = repo.importNotes(
+            listOf(
+                NoteEntity(content = huge),
+                NoteEntity(content = hugeWhenLocked, isLocked = true),
+                NoteEntity(content = largest),
+                NoteEntity(content = "small #tag")
+            )
+        )
+        assertEquals(2, result.imported)
+        assertEquals(2, result.oversized)
+        assertEquals(setOf(largest.length, 10), repo.getAllActiveNotesOnce().map { it.content.length }.toSet())
+        assertEquals(listOf("#tag"), repo.getActiveTags())
+    }
+
+    @Test
+    fun savingAnOversizedNote_failsInsteadOfStoringAnUnreadableRow() = runBlocking {
+        val id = repo.saveNote(0L, "before")
+        val res = runCatching { repo.saveNote(id, "x".repeat(NoteRepository.MAX_STORED_BYTES + 1)) }
+        assertTrue(res.exceptionOrNull() is NoteTooLargeException)
+        assertEquals("before", repo.getNoteById(id)!!.content)
+    }
+
+    @Test
+    fun onlyAnEmptyExportFile_countsAsAPlaceholder() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = java.io.File(context.cacheDir, "placeholder_test.w3ir")
+        try {
+            file.writeText("")
+            assertTrue(BackupManager.isEmptyFile(context, android.net.Uri.fromFile(file)))
+            file.writeText("old backup")
+            assertFalse(BackupManager.isEmptyFile(context, android.net.Uri.fromFile(file)))
+        } finally {
+            file.delete()
+        }
+        assertFalse("unreadable is not empty", BackupManager.isEmptyFile(context, android.net.Uri.fromFile(file)))
     }
 
     @Test

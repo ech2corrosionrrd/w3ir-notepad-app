@@ -13,6 +13,7 @@ import com.w3ir.notepad.R
 import com.w3ir.notepad.W3irApp
 import com.w3ir.notepad.ui.MainActivity
 import com.w3ir.notepad.util.AppTheme
+import com.w3ir.notepad.util.TextUtils
 import kotlinx.coroutines.launch
 
 /**
@@ -45,8 +46,12 @@ class NoteWidgetProvider : AppWidgetProvider() {
             val app = context.applicationContext as W3irApp
             val noteId = app.prefs.getWidgetNoteId(appWidgetId)
             val note = if (noteId > 0L) app.repository.getNoteById(noteId) else null
-            val views = RemoteViews(context.packageName, R.layout.widget_note)
-            applyWidgetTheme(context, views, app.prefs.theme.resolve(context))
+            val chosenTheme = app.prefs.theme
+            val layoutId = if (chosenTheme == AppTheme.SYSTEM) R.layout.widget_note_system else R.layout.widget_note
+            val views = RemoteViews(context.packageName, layoutId)
+            if (chosenTheme != AppTheme.SYSTEM) {
+                applyWidgetTheme(context, views, chosenTheme)
+            }
             // With app lock on, nothing readable is shown outside the app
             val hideContent = note?.isLocked == true || app.prefs.appLockEnabled
 
@@ -57,7 +62,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                 val title = if (hideContent) context.forAppLocale().getString(R.string.locked_note_preview)
                 else note.displayTitle(context.forAppLocale().getString(R.string.app_name))
                 val body = if (hideContent) context.forAppLocale().getString(R.string.widget_locked_body)
-                else note.content.take(MAX_PREVIEW_CHARS)
+                else TextUtils.prettifyCheckboxes(note.content.take(MAX_PREVIEW_CHARS))
                 views.setTextViewText(R.id.tvWidgetTitle, title)
                 views.setTextViewText(R.id.tvWidgetContent, body)
                 openIntent.putExtra(MainActivity.EXTRA_OPEN_NOTE_ID, note.id)
